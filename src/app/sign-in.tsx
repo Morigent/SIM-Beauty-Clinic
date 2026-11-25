@@ -88,8 +88,7 @@ export default function SignIn() {
           keyboardType="email-address"
           autoComplete="email"
           textContentType="emailAddress"
-        />
-
+        />        
         <Text style={styles.authLabel}>Password</Text>
         <TextInput
           style={styles.authInput}
