@@ -1,157 +1,127 @@
-# 🏥 Week 10 — Klinik Kecantikan (RESTful API CRUD & PHP DTOs)
+# 🏥 Week 10 — Klinik Kecantikan (JWT Authentication & RESTful API CRUD)
 
-Project Laravel lengkap untuk tugas Praktikum Week 10 yang mengimplementasikan arsitektur **RESTful API CRUD** dengan pola **Request DTO** dan **Response DTO** di PHP.
-
----
-
-## 🏗️ Arsitektur Alur DTO (Data Transfer Object)
-
-```
-[Client / HTTP Request]
-         │
-         ▼
-[DoctorRequest / Validation] (Form Request)
-         │
-         ▼
-[DoctorRequestDTO] (Membungkus & me-map payload input menjadi strongly-typed object)
-         │
-         ▼
-[DoctorController@store / update]
-         │
-         ▼
-[Eloquent Model & MySQL Database] (Menyimpan / memperbarui record)
-         │
-         ▼
-[DoctorResponseDTO] (Membungkus data dari Model menjadi format respon type-safe)
-         │
-         ▼
-[ApiResponseDTO] (JSON Wrapper Standar: success, message, code, data)
-         │
-         ▼
-[Client / HTTP Response JSON]
-```
+Project Laravel lengkap untuk tugas Praktikum Week 10 yang mengimplementasikan arsitektur **RESTful API CRUD** dengan pola **Request DTO**, **Response DTO**, dan **JWT (JSON Web Token) Authentication** berbasis database MySQL.
 
 ---
 
-## 📂 Struktur File Week 10
+## 🔐 1. Endpoint Autentikasi JWT
 
-1. **Konfigurasi Database**:
-   * [`.env`](.env) — Koneksi MySQL ke database `clinic_week10`
-   * [`.env.example`](.env.example)
-
-2. **DTOs (Data Transfer Objects)** di `app/DTOs/`:
-   * `Requests/DoctorRequestDTO.php` — Request DTO dokter
-   * `Requests/ServiceRequestDTO.php` — Request DTO layanan
-   * `Responses/ApiResponseDTO.php` — Format respons API terstandarisasi
-   * `Responses/DoctorResponseDTO.php` — Response DTO dokter
-   * `Responses/ServiceResponseDTO.php` — Response DTO layanan
-   * `Responses/SlideResponseDTO.php` — Response DTO slide
-
-3. **Form Requests & Validation** di `app/Http/Requests/`:
-   * `DoctorRequest.php` — Validasi create & update dokter
-   * `ServiceRequest.php` — Validasi create & update layanan
-
-4. **RESTful API Controllers** di `app/Http/Controllers/Api/`:
-   * `DoctorController.php` — CRUD Dokter lengkap (index, store, show, update, destroy)
-   * `ServiceController.php` — CRUD Layanan lengkap (index, store, show, update, destroy)
-   * `SlideController.php` — API Slide Hero (index, show)
-
-5. **Web Controller** di `app/Http/Controllers/`:
-   * `ClinicController.php` — Mengirim data ke View Blade melalui Response DTOs
-
-6. **Routes** di `routes/`:
-   * `api.php` — Route RESTful API (`/api/doctors`, `/api/services`, `/api/slides`)
-   * `web.php` — Route Web (`/` dan `/clinic`)
-
-7. **Database Migrations & Seeder**:
-   * `database/migrations/` (Tabel `slides`, `doctors`, `services`)
-   * `database/seeders/DatabaseSeeder.php` (Data awal klinik)
-
-8. **View & Live API Tester**:
-   * `resources/views/index.blade.php` — Landing page klinik + Interactive REST API Console
-
----
-
-## 📡 Daftar Endpoint RESTful API
-
-### 👨‍⚕️ Endpoints Dokter (`/api/doctors`)
-| Method | Endpoint | Deskripsi | Request Body / DTO | Response DTO |
-| :--- | :--- | :--- | :--- | :--- |
-| **GET** | `/api/doctors` | Ambil semua dokter | - | `DoctorResponseDTO[]` |
-| **POST** | `/api/doctors` | Tambah dokter baru | `DoctorRequestDTO` (JSON) | `DoctorResponseDTO` |
-| **GET** | `/api/doctors/{id}` | Ambil detail 1 dokter | - | `DoctorResponseDTO` |
-| **PUT/PATCH**| `/api/doctors/{id}` | Update data dokter | `DoctorRequestDTO` (JSON) | `DoctorResponseDTO` |
-| **DELETE** | `/api/doctors/{id}` | Hapus dokter | - | `ApiResponseDTO` |
-
-### 💆‍♀️ Endpoints Layanan (`/api/services`)
-| Method | Endpoint | Deskripsi | Request Body / DTO | Response DTO |
-| :--- | :--- | :--- | :--- | :--- |
-| **GET** | `/api/services` | Ambil semua layanan | - | `ServiceResponseDTO[]` |
-| **POST** | `/api/services` | Tambah layanan baru | `ServiceRequestDTO` (JSON) | `ServiceResponseDTO` |
-| **GET** | `/api/services/{id}`| Ambil detail 1 layanan | - | `ServiceResponseDTO` |
-| **PUT/PATCH**| `/api/services/{id}`| Update data layanan | `ServiceRequestDTO` (JSON) | `ServiceResponseDTO` |
-| **DELETE** | `/api/services/{id}`| Hapus layanan | - | `ApiResponseDTO` |
+### A. Endpoint Login (Mereturn JWT Token)
+* **Method:** `POST`
+* **URL:** `http://127.0.0.1:8000/api/auth/login`
+* **Headers:**
+  ```http
+  Content-Type: application/json
+  Accept: application/json
+  ```
+* **Request Body (JSON):**
+  ```json
+  {
+    "email": "admin@klinik.com",
+    "password": "password123"
+  }
+  ```
+* **Response (AuthResponseDTO):**
+  ```json
+  {
+    "success": true,
+    "message": "Login berhasil! Token JWT berhasil diterbitkan.",
+    "code": 200,
+    "data": {
+      "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+      "token_type": "Bearer",
+      "expires_in": 3600,
+      "user": {
+        "id": 1,
+        "name": "Administrator Klinik",
+        "email": "admin@klinik.com",
+        "role": "admin",
+        "created_at": "2026-11-25T19:00:00+07:00"
+      }
+    }
+  }
+  ```
 
 ---
 
-## 💻 Contoh Perintah cURL untuk Menguji API
+### B. Endpoint Testing Autentikasi JWT
+* **Method:** `GET`
+* **URL:** `http://127.0.0.1:8000/api/auth/me`
+* **Headers (Wajib menyertakan Bearer Token dari hasil login):**
+  ```http
+  Accept: application/json
+  Authorization: Bearer <access_token_dari_login>
+  ```
+* **Response (UserResponseDTO):**
+  ```json
+  {
+    "success": true,
+    "message": "Autentikasi JWT valid! Profil pengguna berhasil diambil dari database.",
+    "code": 200,
+    "data": {
+      "id": 1,
+      "name": "Administrator Klinik",
+      "email": "admin@klinik.com",
+      "role": "admin",
+      "created_at": "2026-11-25T19:00:00+07:00"
+    }
+  }
+  ```
 
-### 1. Tambah Dokter Baru (POST):
-```bash
-curl -X POST http://127.0.0.1:8000/api/doctors \
-  -H "Content-Type: application/json" \
-  -H "Accept: application/json" \
-  -d '{
-    "name": "Dr. Sarah Amalia",
-    "specialty": "Sp. Dermatologi Estetik",
-    "patients": "950+ Pasien",
-    "status": "available"
-  }'
-```
+> [!NOTE]
+> Jika token JWT salah, kedaluwarsa, atau tidak disertakan pada header, endpoint ini akan otomatis mengembalikan respon **401 Unauthorized**:
+> ```json
+> {
+>   "success": false,
+>   "message": "Akses ditolak. Token JWT (Bearer Token) tidak ditemukan pada header Authorization.",
+>   "code": 401
+> }
+> ```
 
-### 2. Update Dokter (PUT):
-```bash
-curl -X PUT http://127.0.0.1:8000/api/doctors/1 \
-  -H "Content-Type: application/json" \
-  -H "Accept: application/json" \
-  -d '{
-    "name": "Dr. Cevin",
-    "specialty": "Spesialis Kulit & Kelamin",
-    "patients": "2.0k+ Pasien",
-    "status": "available"
-  }'
-```
+---
 
-### 3. Hapus Dokter (DELETE):
-```bash
-curl -X DELETE http://127.0.0.1:8000/api/doctors/1 \
-  -H "Accept: application/json"
-```
+## 👥 Data Akun Default untuk Login (Sudah Ada di Seeder Database)
+
+| Email | Password | Role |
+| :--- | :--- | :--- |
+| `admin@klinik.com` | `password123` | Administrator |
+| `dokter@klinik.com` | `password123` | Dokter |
+| `pasien@klinik.com` | `password123` | Pasien / User |
+
+---
+
+## 📡 Daftar Lengkap Endpoint RESTful API Lainnya
+
+| Method | Endpoint | Deskripsi |
+| :--- | :--- | :--- |
+| **POST** | `/api/auth/login` | Login & terbitkan JWT token |
+| **GET** | `/api/auth/me` | **Testing autentikasi JWT** (ambil profil pengguna) |
+| **POST** | `/api/auth/logout` | Logout |
+| **GET** | `/api/doctors` | Ambil semua dokter (via DoctorResponseDTO) |
+| **POST** | `/api/doctors` | Tambah dokter baru (via DoctorRequestDTO) |
+| **GET** | `/api/doctors/{id}` | Ambil detail 1 dokter |
+| **PUT** | `/api/doctors/{id}` | Update data dokter |
+| **DELETE** | `/api/doctors/{id}` | Hapus dokter |
+| **GET** | `/api/services` | Ambil semua layanan (via ServiceResponseDTO) |
+| **POST** | `/api/services` | Tambah layanan baru (via ServiceRequestDTO) |
+| **GET** | `/api/services/{id}`| Ambil detail 1 layanan |
+| **PUT** | `/api/services/{id}`| Update data layanan |
+| **DELETE** | `/api/services/{id}`| Hapus layanan |
 
 ---
 
 ## 🚀 Cara Menjalankan
 
-### 1. Masuk ke folder `week-10` dan install dependencies:
 ```bash
+# 1. Masuk ke folder week-10 dan unduh vendor
 cd c:\kumpulansmt5\Pratikum\Prak_Mob\Project\week5\clinic\week-10
 composer install
-```
 
-### 2. Buat database di MySQL (XAMPP / Laragon):
-Buka `phpMyAdmin` atau terminal MySQL:
-```sql
-CREATE DATABASE clinic_week10;
-```
-
-### 3. Jalankan Migrasi & Seeder:
-```bash
+# 2. Jalankan migrasi tabel (users, slides, doctors, services) & isi data seeder
 php artisan migrate --seed
-```
 
-### 4. Jalankan Server:
-```bash
+# 3. Jalankan server lokal
 php artisan serve
 ```
 
-Buka browser di **`http://127.0.0.1:8000`** untuk melihat website klinik sekaligus mencoba **Live REST API Console** bawaan!
+Buka **`http://127.0.0.1:8000`** di browsermu — kamu bisa langsung klik tombol login JWT dan testing endpoint `/api/auth/me` secara live!

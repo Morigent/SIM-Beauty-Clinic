@@ -5,17 +5,41 @@ namespace Database\Seeders;
 use App\Models\Doctor;
 use App\Models\Service;
 use App\Models\Slide;
+use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        Slide::truncate();
-        Doctor::truncate();
-        Service::truncate();
+        // 1. Data Pengguna untuk Autentikasi JWT (Database Users)
+        User::truncate();
 
-        // 1. Data Slide Hero
+        User::create([
+            'name' => 'Administrator Klinik',
+            'email' => 'admin@klinik.com',
+            'password' => Hash::make('password123'),
+            'role' => 'admin',
+        ]);
+
+        User::create([
+            'name' => 'Dr. Cevin',
+            'email' => 'dokter@klinik.com',
+            'password' => Hash::make('password123'),
+            'role' => 'doctor',
+        ]);
+
+        User::create([
+            'name' => 'Pasien Reguler',
+            'email' => 'pasien@klinik.com',
+            'password' => Hash::make('password123'),
+            'role' => 'user',
+        ]);
+
+        // 2. Data Slide Hero
+        Slide::truncate();
+
         Slide::create([
             'eyebrow' => 'Perawatan Personal',
             'title' => 'Kulit Sehat, Bersinar Alami',
@@ -49,7 +73,9 @@ class DatabaseSeeder extends Seeder
             'target' => '#services',
         ]);
 
-        // 2. Data Dokter
+        // 3. Data Dokter
+        Doctor::truncate();
+
         Doctor::create([
             'name' => 'Dr. Cevin',
             'specialty' => 'Spesialis Kulit',
@@ -82,7 +108,9 @@ class DatabaseSeeder extends Seeder
             'image' => '/assets/images/D2.jpg',
         ]);
 
-        // 3. Data Layanan
+        // 4. Data Layanan
+        Service::truncate();
+
         Service::create([
             'name' => 'Facial Treatment',
             'description' => 'Membersihkan pori-pori secara mendalam, melembapkan, dan merawat kulit wajah dengan tahapan yang disesuaikan oleh dokter ahli.',
