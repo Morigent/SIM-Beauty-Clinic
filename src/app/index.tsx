@@ -1,100 +1,45 @@
 import { useEffect, useRef, useState } from "react";
-import { View, Text, ScrollView, Animated, Pressable, Alert, Platform, useWindowDimensions, NativeSyntheticEvent, NativeScrollEvent } from "react-native";
+import {
+  View,
+  type ViewInstance,
+  Text,
+  ScrollView,
+  type ScrollViewInstance,
+  Animated,
+  Pressable,
+  Platform,
+  useWindowDimensions,
+  NativeSyntheticEvent,
+  NativeScrollEvent,
+} from "react-native";
 import { styles, colors, spacing } from "../theme/style";
 import Navbar from "../components/Navbar";
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import { Linking } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import QuoteBand from "../components/QuoteBand";
-import { DOCTORS } from "../utils/data";
-
-const SERVICES = [
-  { id: "1", label: "Facial Treatment", emoji: "✨" },
-  { id: "2", label: "Skin Brightening", emoji: "🌟" },
-  { id: "3", label: "Anti-Aging", emoji: "🌿" },
-  { id: "4", label: "Acne Therapy", emoji: "💧" },
-  { id: "5", label: "Laser Therapy", emoji: "🔬" },
-  { id: "6", label: "Body Sculpting", emoji: "💆" },
-];
-
-const TESTIMONIALS = [
-  {
-    id: "1",
-    name: "Amelia R.",
-    service: "Facial Treatment",
-    initials: "AR",
-    rating: 5,
-    text: "Absolutely transformed my skin. The team was professional, gentle, and truly understood my needs. I left glowing!",
-  },
-  {
-    id: "2",
-    name: "Sofia M.",
-    service: "Skin Brightening",
-    initials: "SM",
-    rating: 5,
-    text: "I've tried many clinics before but LuxeDerm is on another level. My complexion has never looked this even and radiant.",
-  },
-  {
-    id: "3",
-    name: "Yuna K.",
-    service: "Anti-Aging Therapy",
-    initials: "YK",
-    rating: 5,
-    text: "After just three sessions I noticed a visible difference. Friends keep asking what my secret is — it's LuxeDerm!",
-  },
-  {
-    id: "4",
-    name: "Clara B.",
-    service: "Acne Therapy",
-    initials: "CB",
-    rating: 4,
-    text: "Finally found a solution that works for my stubborn acne. Kind staff and a calming environment. Highly recommend.",
-  },
-  {
-    id: "5",
-    name: "Nadia L.",
-    service: "Laser Therapy",
-    initials: "NL",
-    rating: 5,
-    text: "Painless, quick, and incredibly effective. The results speak for themselves — smooth skin I never thought possible.",
-  },
-];
-
-const SPECIAL_OFFERS = [
-  {
-    id: "1",
-    name: "Glow Starter",
-    tagline: "A gentle intro to your glow-up",
-    emoji: "🌱",
-    features: ["1 facial per month", "Skin consultation", "Member-only discounts"],
-    price: "$49",
-    featured: false,
-  },
-  {
-    id: "2",
-    name: "Radiance Plus",
-    tagline: "Our most-loved monthly plan",
-    emoji: "✨",
-    features: ["2 facials per month", "LED light therapy", "Priority booking"],
-    price: "$89",
-    featured: true,
-  },
-  {
-    id: "3",
-    name: "Luxe Signature",
-    tagline: "Complete care, head to toe",
-    emoji: "👑",
-    features: ["Unlimited facials", "Body sculpting", "24/7 concierge"],
-    price: "$149",
-    featured: false,
-  },
-];
+import {
+  DOCTORS,
+  LANDING_SERVICES,
+  LANDING_TESTIMONIALS,
+  loadCatalog,
+  loadLandingContent,
+  type Doctor,
+  type LandingService,
+  type LandingTestimonial,
+} from "../utils/data";
 
 export default function Index() {
+  const [services, setServices] = useState<LandingService[]>(LANDING_SERVICES);
+  const [testimonials, setTestimonials] = useState<LandingTestimonial[]>(
+    LANDING_TESTIMONIALS,
+  );
+  const [doctors, setDoctors] = useState<Doctor[]>(DOCTORS);
   const [activeKey, setActiveKey] = useState("home");
   const { width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const cardWidth = width * 0.45;
-  const offerCardWidth = Math.min((width - spacing.lg * 2 - spacing.md * 2) / 3 - 4, 200);
   const isDesktop = width >= 768;
   const isWideHero = width >= 1024;
 
@@ -105,16 +50,16 @@ export default function Index() {
   const testimonialsAtEnd = useRef(false);
   const doctorsAtEnd = useRef(false);
 
-  const servicesListRef = useRef<ScrollView>(null);
-  const testimonialsListRef = useRef<ScrollView>(null);
-  const servicesSectionRef = useRef<View>(null);
-  const testimonialsSectionRef = useRef<View>(null);
-  const doctorsListRef = useRef<ScrollView>(null);
-  const doctorsSectionRef = useRef<View>(null);
+  const servicesListRef = useRef<ScrollViewInstance>(null);
+  const testimonialsListRef = useRef<ScrollViewInstance>(null);
+  const servicesSectionRef = useRef<ViewInstance>(null);
+  const testimonialsSectionRef = useRef<ViewInstance>(null);
+  const doctorsListRef = useRef<ScrollViewInstance>(null);
+  const doctorsSectionRef = useRef<ViewInstance>(null);
 
   // Store Y offset for each section
 
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   // Store Y offset for each section
   const sectionOffsets = useRef<Record<string, number>>({});
 
@@ -200,14 +145,29 @@ export default function Index() {
     return contentOffset.x >= contentSize.width - layoutMeasurement.width - 1;
   };
 
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([loadLandingContent(), loadCatalog()]).then(
+      ([content, catalog]) => {
+        if (cancelled) return;
+        setServices(content.services);
+        setTestimonials(content.testimonials);
+        setDoctors(catalog.doctors);
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   // Desktop-only: attach a non-passive wheel listener so a vertical wheel scrolls
   // the cards horizontally (React's onWheel is passive, so preventDefault fails).
   useEffect(() => {
     if (Platform.OS !== "web" || !isDesktop) return;
 
     const bindWheel = (
-      sectionRef: { current: View | null },
-      listRef: { current: ScrollView | null },
+      sectionRef: { current: ViewInstance | null },
+      listRef: { current: ScrollViewInstance | null },
       atEndRef: { current: boolean },
     ) => {
       // On web the section ref resolves to its underlying DOM node.
@@ -317,16 +277,6 @@ export default function Index() {
     router.push("/sign-in");
   };
 
-  const handleChoosePlan = (name: string) => {
-    const message = `You selected the ${name} plan.`;
-    if (Platform.OS === "web") {
-      // react-native-web's Alert is a no-op; use the browser dialog instead.
-      window.alert(message);
-    } else {
-      Alert.alert("Plan selected", message);
-    }
-  };
-
   return (
     <View style={styles.screen}>
       <Navbar
@@ -337,7 +287,10 @@ export default function Index() {
       />
       <ScrollView
         ref={scrollRef}
-        contentContainerStyle={{ flexGrow: 1 }}
+        contentContainerStyle={{
+          flexGrow: 1,
+          paddingBottom: insets.bottom,
+        }}
         onScroll={handleScroll}
         scrollEventThrottle={16}
       >
@@ -464,7 +417,7 @@ export default function Index() {
             }}
             scrollEventThrottle={16}
           >
-            {SERVICES.map((service) => (
+            {services.map((service) => (
               <View
                 key={service.id}
                 style={[styles.serviceCard, { width: cardWidth }]}
@@ -559,7 +512,7 @@ export default function Index() {
             }}
             scrollEventThrottle={16}
           >
-            {TESTIMONIALS.map((item) => (
+            {testimonials.map((item) => (
               <View
                 key={item.id}
                 style={[
@@ -686,48 +639,53 @@ export default function Index() {
             }}
             scrollEventThrottle={16}
           >
-            {DOCTORS.map((doctor, index) => (
-              <Animated.View
-                key={doctor.id}
-                style={{
-                  width: cardWidth,
-                  marginRight: spacing.lg,
-                  opacity: doctorCardAnims[index],
-                  transform: [
-                    {
-                      translateY: doctorCardAnims[index].interpolate({
-                        inputRange: [0, 1],
-                        outputRange: [28, 0],
-                      }),
-                    },
-                  ],
-                }}
-              >
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={`View ${doctor.name}`}
-                  onPress={() =>
-                    router.push({
-                      pathname: "/doctor",
-                      params: { id: doctor.id },
-                    })
-                  }
-                  style={({ pressed }) => [
-                    styles.serviceCard,
-                    { width: "100%", marginRight: 0 },
-                    pressed && { opacity: 0.85, transform: [{ scale: 0.96 }] },
-                  ]}
+            {doctors.map((doctor, index) => {
+              const anim = doctorCardAnims[index];
+              return (
+                <Animated.View
+                  key={doctor.id}
+                  style={{
+                    width: cardWidth,
+                    marginRight: spacing.lg,
+                    opacity: anim ?? 1,
+                    transform: anim
+                      ? [
+                          {
+                            translateY: anim.interpolate({
+                              inputRange: [0, 1],
+                              outputRange: [28, 0],
+                            }),
+                          },
+                        ]
+                      : [],
+                  }}
                 >
-                  <Image
-                    style={styles.doctorPhoto}
-                    source={doctor.image}
-                    contentFit="cover"
-                  />
-                  <Text style={styles.doctorName}>{doctor.name}</Text>
-                  <Text style={styles.doctorSpecialty}>{doctor.specialty}</Text>
-                </Pressable>
-              </Animated.View>
-            ))}
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`View ${doctor.name}`}
+                    onPress={() =>
+                      router.push({
+                        pathname: "/doctor",
+                        params: { id: doctor.id },
+                      })
+                    }
+                    style={({ pressed }) => [
+                      styles.serviceCard,
+                      { width: "100%", marginRight: 0 },
+                      pressed && { opacity: 0.85, transform: [{ scale: 0.96 }] },
+                    ]}
+                  >
+                    <Image
+                      style={styles.doctorPhoto}
+                      source={doctor.image}
+                      contentFit="cover"
+                    />
+                    <Text style={styles.doctorName}>{doctor.name}</Text>
+                    <Text style={styles.doctorSpecialty}>{doctor.specialty}</Text>
+                  </Pressable>
+                </Animated.View>
+              );
+            })}
           </ScrollView>
         </View>
 

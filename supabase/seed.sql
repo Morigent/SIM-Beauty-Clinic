@@ -21,8 +21,9 @@ select
   now(),
   now()
 from (values
-  ('ava@luxederm.com',  'ava123',  'Ava Chen'),
-  ('noah@luxederm.com', 'noah123', 'Noah Patel')
+  ('ava@luxederm.com',   'ava123',   'Ava Chen'),
+  ('noah@luxederm.com',  'noah123',  'Noah Patel'),
+  ('admin@luxederm.com', 'admin123', 'LuxeDerm Admin')
 ) as v(email, password, full_name)
 where not exists (select 1 from auth.users u where u.email = v.email);
 
@@ -34,11 +35,17 @@ select
   'email',
   now(), now(), now()
 from auth.users u
-where u.email in ('ava@luxederm.com', 'noah@luxederm.com')
+where u.email in ('ava@luxederm.com', 'noah@luxederm.com', 'admin@luxederm.com')
   and not exists (
     select 1 from auth.identities i
     where i.provider_id = u.email and i.provider = 'email'
   );
+
+update public.profiles p
+set role = 'admin'
+from auth.users u
+where p.id = u.id
+  and u.email = 'admin@luxederm.com';
 
 -- GoTrue scans these token columns into non-nullable strings; rows inserted by
 -- SQL must carry '' rather than null or every auth query fails with

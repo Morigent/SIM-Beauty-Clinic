@@ -10,22 +10,33 @@ import {
   View,
 } from "react-native";
 import { Redirect, Stack, router } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors, fonts, fontSize, radius, spacing } from "../theme/style";
-import { loadProfile, saveProfile, signOut } from "../utils/data";
+import {
+  loadProfile,
+  saveProfile,
+  signOut,
+  useAuthSession,
+} from "../utils/data";
 import { notify } from "../utils/notify";
-import { useSession } from "../utils/supabase";
 
 export default function Profile() {
-  const session = useSession();
+  const insets = useSafeAreaInsets();
+  const session = useAuthSession();
+  const userId = session?.userId;
   const [ready, setReady] = useState(false);
   const [saving, setSaving] = useState(false);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [dob, setDob] = useState("");
   const [address, setAddress] = useState("");
+  const [allergies, setAllergies] = useState("");
+  const [medicalHistory, setMedicalHistory] = useState("");
+  const [emergencyName, setEmergencyName] = useState("");
+  const [emergencyPhone, setEmergencyPhone] = useState("");
 
   useEffect(() => {
-    if (!session) return;
+    if (!userId) return;
     let cancelled = false;
     loadProfile()
       .then((profile) => {
@@ -34,6 +45,10 @@ export default function Profile() {
         setPhone(profile.phone ?? "");
         setDob(profile.dob ?? "");
         setAddress(profile.address ?? "");
+        setAllergies(profile.allergies.join(", "));
+        setMedicalHistory(profile.medicalHistory ?? "");
+        setEmergencyName(profile.emergencyName ?? "");
+        setEmergencyPhone(profile.emergencyPhone ?? "");
       })
       .catch((error: Error) => notify(error.message))
       .finally(() => {
@@ -42,7 +57,7 @@ export default function Profile() {
     return () => {
       cancelled = true;
     };
-  }, [session]);
+  }, [userId]);
 
   if (session === undefined) {
     return <View style={s.screen} />;
@@ -57,7 +72,16 @@ export default function Profile() {
   const save = async () => {
     if (saving) return;
     setSaving(true);
-    const error = await saveProfile({ fullName: name, phone, dob, address });
+    const error = await saveProfile({
+      fullName: name,
+      phone,
+      dob,
+      address,
+      allergies,
+      medicalHistory,
+      emergencyName,
+      emergencyPhone,
+    });
     setSaving(false);
     if (error) {
       notify(error);
@@ -84,7 +108,12 @@ export default function Profile() {
           headerTintColor: colors.inkSoft,
         }}
       />
-      <ScrollView contentContainerStyle={s.content}>
+      <ScrollView
+        contentContainerStyle={[
+          s.content,
+          { paddingBottom: spacing.xxl + insets.bottom },
+        ]}
+      >
         <Text style={s.title}>Your profile</Text>
         <Text style={s.subtitle}>Complete your details to book faster.</Text>
 
@@ -101,7 +130,7 @@ export default function Profile() {
         <Text style={s.label}>Email</Text>
         <TextInput
           style={s.input}
-          value={session.user.email ?? ""}
+          value={session.email ?? ""}
           editable={false}
           placeholder="you@example.com"
           placeholderTextColor={colors.muted}
@@ -114,7 +143,7 @@ export default function Profile() {
           style={s.input}
           value={phone}
           onChangeText={setPhone}
-          placeholder="+1 555 000 0000"
+          placeholder="+62 812 0000 0000"
           placeholderTextColor={colors.muted}
           keyboardType="phone-pad"
         />
@@ -130,7 +159,7 @@ export default function Profile() {
 
         <Text style={s.label}>Address</Text>
         <TextInput
-          style={[s.input, s.addressInput]}
+          style={[s.input, s.multilineInput]}
           value={address}
           onChangeText={setAddress}
           placeholder="Street, city"
@@ -138,17 +167,55 @@ export default function Profile() {
           multiline
         />
 
+        <Text style={s.label}>Allergies (comma-separated)</Text>
+        <TextInput
+          style={s.input}
+          value={allergies}
+          onChangeText={setAllergies}
+          placeholder="e.g. Retinol, Fragrance"
+          placeholderTextColor={colors.muted}
+        />
+
+        <Text style={s.label}>Medical history</Text>
+        <TextInput
+          style={[s.input, s.multilineInput]}
+          value={medicalHistory}
+          onChangeText={setMedicalHistory}
+          placeholder="Skin conditions or past procedures"
+          placeholderTextColor={colors.muted}
+          multiline
+        />
+
+        <Text style={s.label}>Emergency contact name</Text>
+        <TextInput
+          style={s.input}
+          value={emergencyName}
+          onChangeText={setEmergencyName}
+          placeholder="Contact person"
+          placeholderTextColor={colors.muted}
+          autoCapitalize="words"
+        />
+
+        <Text style={s.label}>Emergency contact phone</Text>
+        <TextInput
+          style={s.input}
+          value={emergencyPhone}
+          onChangeText={setEmergencyPhone}
+          placeholder="+62 812 0000 0000"
+          placeholderTextColor={colors.muted}
+          keyboardType="phone-pad"
+        />
+
         <Pressable
           style={({ pressed }) => [s.button, pressed && s.buttonPressed]}
+          disabled={saving}
           onPress={save}
         >
-          <Text style={s.buttonText}>Save</Text>
+          <Text style={s.buttonText}>{saving ? "Saving..." : "Save"}</Text>
         </Pressable>
 
         <View style={s.signOutRow}>
-          <Pressable
-            onPress={handleSignOut}
-          >
+          <Pressable onPress={handleSignOut}>
             <Text style={s.signOutText}>Sign out</Text>
           </Pressable>
         </View>
@@ -189,7 +256,7 @@ const s = StyleSheet.create({
     color: colors.inkSoft,
     marginBottom: spacing.md,
   },
-  addressInput: { height: 72, paddingTop: spacing.md, textAlignVertical: "top" },
+  multilineInput: { height: 72, paddingTop: spacing.md, textAlignVertical: "top" },
   button: {
     alignItems: "center",
     backgroundColor: colors.tan,

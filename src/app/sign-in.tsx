@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { View, Text, TextInput, Pressable, KeyboardAvoidingView, Platform } from 'react-native';
 import { Stack, router } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { styles, colors } from '../theme/style';
 import { signIn, signUp } from '../utils/data';
 import { notify } from '../utils/notify';
 
 export default function SignIn() {
+  const insets = useSafeAreaInsets();
   const [mode, setMode] = useState<'login' | 'signup'>('login');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -25,13 +27,13 @@ export default function SignIn() {
 
     setSubmitting(true);
     if (isLogin) {
-      const error = await signIn(email, password);
+      const { error, role } = await signIn(email, password);
       setSubmitting(false);
       if (error) {
         notify(error);
         return;
       }
-      router.replace('/user');
+      router.replace(role === 'admin' ? '/admin' : '/user');
       return;
     }
 
@@ -51,7 +53,7 @@ export default function SignIn() {
 
   return (
     <KeyboardAvoidingView
-      style={styles.authScreen}
+      style={[styles.authScreen, { paddingBottom: insets.bottom }]}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <Stack.Screen options={{ title: isLogin ? 'Log In' : 'Create Account' }} />

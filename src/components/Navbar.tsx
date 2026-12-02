@@ -6,6 +6,7 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors, styles } from "../theme/style";
 
 interface NavItem {
@@ -182,6 +183,7 @@ export default function Navbar({
 }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const { width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const isDesktop = width >= DESKTOP_BREAKPOINT;
 
   const handleNavPress = (key: string) => {
@@ -190,7 +192,16 @@ export default function Navbar({
   };
 
   return (
-    <View style={styles.navWrapper}>
+    <View
+      style={[
+        styles.navWrapper,
+        {
+          paddingTop: insets.top,
+          paddingLeft: insets.left,
+          paddingRight: insets.right,
+        },
+      ]}
+    >
       <View style={styles.navbar}>
         <View style={styles.navLogoBlock}>
           <Text style={styles.navLogo}>{brandName}</Text>

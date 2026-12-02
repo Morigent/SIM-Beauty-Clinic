@@ -1,21 +1,31 @@
 import MaterialDesignIcons from "@react-native-vector-icons/material-design-icons";
 import { Stack, router } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { Modal, Pressable, ScrollView, Text, View } from "react-native";
-import { colors, styles } from "../../theme/style";
+import {
+  Modal,
+  Pressable,
+  ScrollView,
+  type ScrollViewInstance,
+  Text,
+  View,
+} from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { colors, spacing, styles } from "../../theme/style";
 import {
   DOCTORS,
   TIME_SLOTS,
   TREATMENTS,
   cancelAppointment,
   createAppointment,
+  loadBookedSlots,
+  loadCatalog,
   loadUpcomingAppointment,
+  useAuthSession,
   type Appointment,
   type Doctor,
   type Treatment,
 } from "../../utils/data";
 import { notify } from "../../utils/notify";
-import { useSession } from "../../utils/supabase";
 
 type Mode = "doctor" | "treatment";
 
@@ -45,11 +55,17 @@ function nextWeekDays(): { day: string; date: number; month: string }[] {
 }
 
 export default function User() {
+  const insets = useSafeAreaInsets();
   const [mode, setMode] = useState<Mode>("doctor");
+  const [doctors, setDoctors] = useState<Doctor[]>(DOCTORS);
+  const [treatments, setTreatments] = useState<Treatment[]>(TREATMENTS);
   const [doctorId, setDoctorId] = useState(DOCTORS[0].id);
   const [treatmentId, setTreatmentId] = useState(TREATMENTS[0].id);
   const [dayIndex, setDayIndex] = useState(0);
   const [slot, setSlot] = useState<string | null>(null);
+  const [bookedSlots, setBookedSlots] = useState<string[]>([]);
+  const [slotRefresh, setSlotRefresh] = useState(0);
+  const [nowMs, setNowMs] = useState(() => Date.now());
   // Tagged with the session that loaded it, so signing out drops the card
   // without a synchronous setState inside the effect.
   const [loaded, setLoaded] = useState<{
@@ -60,11 +76,23 @@ export default function User() {
   const [warning, setWarning] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [scheduleY, setScheduleY] = useState(0);
-  const session = useSession();
+  const session = useAuthSession();
 
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
 
-  const userId = session?.user.id;
+  const userId = session?.userId;
+
+  useEffect(() => {
+    let cancelled = false;
+    loadCatalog().then((catalog) => {
+      if (cancelled) return;
+      setDoctors(catalog.doctors);
+      setTreatments(catalog.treatments);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     if (!userId) return;
@@ -79,49 +107,84 @@ export default function User() {
     };
   }, [userId]);
 
+  const doctor = doctors.find((d) => d.id === doctorId) ?? doctors[0];
+  const treatment =
+    treatments.find((t) => t.id === treatmentId) ?? treatments[0];
+
+  useEffect(() => {
+    let cancelled = false;
+    const targetDate = new Date();
+    targetDate.setDate(targetDate.getDate() + dayIndex);
+    loadBookedSlots(doctor.id, targetDate).then((taken) => {
+      if (cancelled) return;
+      setBookedSlots(taken);
+      setNowMs(Date.now());
+      setSlot((current) =>
+        current && taken.includes(current) ? null : current,
+      );
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [doctor.id, dayIndex, slotRefresh]);
+
   const loadedAppointment = loaded?.userId === userId ? loaded : null;
   const appointment = loadedAppointment?.appointment ?? null;
 
   const days = nextWeekDays();
-  const doctor = DOCTORS.find((d) => d.id === doctorId)!;
-  const treatment = TREATMENTS.find((t) => t.id === treatmentId)!;
 
-  // Keep the pair consistent: a selected doctor always offers the selected treatment.
+  // Keep the pair consistent when a doctor offers at least one treatment.
   const pickDoctor = (id: string) => {
-    const next = DOCTORS.find((d) => d.id === id)!;
-    setDoctorId(id);
-    if (!next.treatmentIds.includes(treatmentId)) {
+    const next = doctors.find((d) => d.id === id);
+    if (!next) return;
+    setDoctorId(next.id);
+    if (
+      next.treatmentIds.length > 0 &&
+      !next.treatmentIds.includes(treatment.id)
+    ) {
       setTreatmentId(next.treatmentIds[0]);
     }
+    setSlot(null);
   };
 
   const pickTreatment = (id: string) => {
     setTreatmentId(id);
     if (
-      !DOCTORS.some((d) => d.id === doctorId && d.treatmentIds.includes(id))
+      !doctors.some((d) => d.id === doctor.id && d.treatmentIds.includes(id))
     ) {
-      setDoctorId(DOCTORS.find((d) => d.treatmentIds.includes(id))!.id);
+      const match = doctors.find((d) => d.treatmentIds.includes(id));
+      if (match) setDoctorId(match.id);
     }
+    setSlot(null);
   };
 
-  const doctorTreatments = TREATMENTS.filter((t) =>
+  const doctorTreatments = treatments.filter((t) =>
     doctor.treatmentIds.includes(t.id),
   );
-  const capableDoctors = DOCTORS.filter((d) =>
-    d.treatmentIds.includes(treatmentId),
+  const capableDoctors = doctors.filter((d) =>
+    d.treatmentIds.includes(treatment.id),
   );
+  const canBookSelected = doctorTreatments.some((t) => t.id === treatment.id);
 
   const selectedDay = days[dayIndex];
 
   const appointmentDoctor = appointment
-    ? DOCTORS.find((d) => d.id === appointment.doctorId)
+    ? doctors.find((d) => d.id === appointment.doctorId)
     : null;
   const appointmentTreatment = appointment
-    ? TREATMENTS.find((t) => t.id === appointment.treatmentId)
+    ? treatments.find((t) => t.id === appointment.treatmentId)
     : null;
 
+  const isSlotPast = (time: string): boolean => {
+    if (dayIndex !== 0) return false;
+    const [hours, minutes] = time.split(":").map(Number);
+    const candidate = new Date(nowMs);
+    candidate.setHours(hours, minutes, 0, 0);
+    return candidate.getTime() <= nowMs;
+  };
+
   const acceptBooking = async () => {
-    if (!slot || submitting || session === undefined) {
+    if (!slot || submitting || session === undefined || !canBookSelected) {
       return;
     }
     if (!session) {
@@ -135,10 +198,19 @@ export default function User() {
     const [hours, minutes] = slot.split(":").map(Number);
     startsAt.setHours(hours, minutes, 0, 0);
 
+    if (startsAt.getTime() <= Date.now()) {
+      setConfirmOpen(false);
+      setSlot(null);
+      setNowMs(Date.now());
+      setWarning("This time slot has already passed. Pick another slot.");
+      return;
+    }
+
     setSubmitting(true);
-    const error = await createAppointment(doctorId, treatmentId, startsAt);
+    const error = await createAppointment(doctor.id, treatment.id, startsAt);
     setSubmitting(false);
     setConfirmOpen(false);
+    setSlotRefresh((n) => n + 1);
     if (error) {
       setWarning(error);
       scrollRef.current?.scrollTo({
@@ -152,13 +224,17 @@ export default function User() {
       notify(e.message);
       return null;
     });
-    setLoaded({ userId: session.user.id, appointment: next });
+    setLoaded({ userId: session.userId, appointment: next });
     setSlot(null);
     setWarning(null);
   };
 
   // Missing input is not a dead end: point the user at the section that needs it.
   const requestSchedule = () => {
+    if (!canBookSelected) {
+      setWarning("Select a doctor who offers at least one treatment.");
+      return;
+    }
     if (!slot) {
       setWarning("Select a time slot to continue.");
       scrollRef.current?.scrollTo({
@@ -203,7 +279,10 @@ export default function User() {
       <ScrollView
         ref={scrollRef}
         style={styles.bookingScreen}
-        contentContainerStyle={styles.bookingContent}
+        contentContainerStyle={[
+          styles.bookingContent,
+          { paddingBottom: spacing.xxl + insets.bottom },
+        ]}
       >
         {appointment && appointmentDoctor && appointmentTreatment ? (
           <View style={styles.bookingConfirmed}>
@@ -230,6 +309,7 @@ export default function User() {
                     return;
                   }
                   setLoaded({ userId, appointment: null });
+                  setSlotRefresh((n) => n + 1);
                 }}
               >
                 <Text style={styles.bookingModalCancelText}>
@@ -243,8 +323,9 @@ export default function User() {
         <View style={styles.bookingHeader}>
           <Text style={styles.bookingTitle}>Book a treatment</Text>
           <Text style={styles.bookingSubtitle}>
-            {treatment.name} with {doctor.name} · {treatment.duration} ·{" "}
-            {treatment.price}
+            {canBookSelected
+              ? `${treatment.name} with ${doctor.name} · ${treatment.duration} · ${treatment.price}`
+              : `${doctor.name} currently has no treatments assigned`}
           </Text>
         </View>
 
@@ -275,8 +356,8 @@ export default function User() {
             <View style={styles.bookingField}>
               <Text style={styles.bookingLabel}>Select doctor</Text>
               <DoctorPicker
-                doctors={DOCTORS}
-                selectedId={doctorId}
+                doctors={doctors}
+                selectedId={doctor.id}
                 onSelect={pickDoctor}
               />
             </View>
@@ -285,11 +366,17 @@ export default function User() {
               <Text style={styles.bookingLabel}>
                 Treatments this doctor offers
               </Text>
-              <TreatmentPicker
-                treatments={doctorTreatments}
-                selectedId={treatmentId}
-                onSelect={pickTreatment}
-              />
+              {doctorTreatments.length > 0 ? (
+                <TreatmentPicker
+                  treatments={doctorTreatments}
+                  selectedId={treatment.id}
+                  onSelect={pickTreatment}
+                />
+              ) : (
+                <Text style={styles.bookingOptionMeta}>
+                  No treatments currently assigned to this doctor.
+                </Text>
+              )}
             </View>
           </>
         ) : (
@@ -297,8 +384,8 @@ export default function User() {
             <View style={styles.bookingField}>
               <Text style={styles.bookingLabel}>Select treatment</Text>
               <TreatmentPicker
-                treatments={TREATMENTS}
-                selectedId={treatmentId}
+                treatments={treatments}
+                selectedId={treatment.id}
                 onSelect={pickTreatment}
               />
             </View>
@@ -309,7 +396,7 @@ export default function User() {
               </Text>
               <DoctorPicker
                 doctors={capableDoctors}
-                selectedId={doctorId}
+                selectedId={doctor.id}
                 onSelect={pickDoctor}
               />
             </View>
@@ -343,6 +430,7 @@ export default function User() {
                   onPress={() => {
                     setDayIndex(i);
                     setSlot(null);
+                    setWarning(null);
                   }}
                 >
                   <Text style={styles.bookingDayName}>{d.day}</Text>
@@ -354,11 +442,19 @@ export default function User() {
 
           <View style={styles.bookingSlotRow}>
             {TIME_SLOTS.map((t) => {
-              const active = t === slot;
+              const booked = bookedSlots.includes(t);
+              const past = isSlotPast(t);
+              const unavailable = booked || past;
+              const active = t === slot && !unavailable;
               return (
                 <Pressable
                   key={t}
-                  style={[styles.bookingSlot, active && styles.bookingSlotActive]}
+                  disabled={unavailable}
+                  style={[
+                    styles.bookingSlot,
+                    active && styles.bookingSlotActive,
+                    unavailable && { opacity: 0.45 },
+                  ]}
                   onPress={() => {
                     setSlot(t);
                     setWarning(null);
@@ -370,7 +466,7 @@ export default function User() {
                       active && styles.bookingSlotTextActive,
                     ]}
                   >
-                    {t}
+                    {booked ? `${t} (Booked)` : t}
                   </Text>
                 </Pressable>
               );
@@ -378,27 +474,33 @@ export default function User() {
           </View>
         </View>
 
-        <View style={styles.bookingSummary}>
-          <Text style={styles.bookingSummaryTitle}>{treatment.name}</Text>
-          <Text style={styles.bookingSummaryDoctor}>{doctor.name}</Text>
-          <Text style={styles.bookingSummaryDescription}>
-            {treatment.description}
-          </Text>
-          <View style={styles.bookingSummaryMeta}>
-            <Text style={styles.bookingSummaryMetaText}>
-              {treatment.duration}
+        {canBookSelected ? (
+          <View style={styles.bookingSummary}>
+            <Text style={styles.bookingSummaryTitle}>{treatment.name}</Text>
+            <Text style={styles.bookingSummaryDoctor}>{doctor.name}</Text>
+            <Text style={styles.bookingSummaryDescription}>
+              {treatment.description}
             </Text>
-            <Text style={styles.bookingSummaryPrice}>{treatment.price}</Text>
-            {slot ? (
+            <View style={styles.bookingSummaryMeta}>
               <Text style={styles.bookingSummaryMetaText}>
-                {selectedDay.day}, {selectedDay.date} {selectedDay.month} at{" "}
-                {slot}
+                {treatment.duration}
               </Text>
-            ) : null}
+              <Text style={styles.bookingSummaryPrice}>{treatment.price}</Text>
+              {slot ? (
+                <Text style={styles.bookingSummaryMetaText}>
+                  {selectedDay.day}, {selectedDay.date} {selectedDay.month} at{" "}
+                  {slot}
+                </Text>
+              ) : null}
+            </View>
           </View>
-        </View>
+        ) : null}
 
-        <Pressable style={styles.bookingPrimary} onPress={requestSchedule}>
+        <Pressable
+          style={[styles.bookingPrimary, !canBookSelected && { opacity: 0.5 }]}
+          disabled={!canBookSelected}
+          onPress={requestSchedule}
+        >
           <Text style={styles.bookingPrimaryText}>Confirm appointment</Text>
         </Pressable>
       </ScrollView>
