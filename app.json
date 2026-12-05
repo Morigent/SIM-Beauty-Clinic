@@ -34,7 +34,20 @@
         }
       ],
       "expo-image",
-      "@react-native-vector-icons/material-design-icons"
+      "@react-native-vector-icons/material-design-icons",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "LuxeDerm uses your location to calculate the distance to our clinic."
+        }
+      ],
+      [
+        "expo-contacts",
+        {
+          "contactsPermission": "LuxeDerm uses your contacts to fill your emergency contact details."
+        }
+      ],
+      "expo-sharing"
     ],
     "experiments": {
       "typedRoutes": true,

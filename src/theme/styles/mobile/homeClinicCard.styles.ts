@@ -1,0 +1,148 @@
+import { StyleSheet } from "react-native";
+import { colors, fonts, fontSize, radius, spacing } from "../../tokens";
+
+export const homeClinicCardStyles = StyleSheet.create({
+  sectionWrap: { gap: spacing.md },
+  sectionHeader: { gap: 2 },
+  eyebrow: {
+    fontFamily: fonts.bodyMedium,
+    fontSize: 10,
+    letterSpacing: 1.1,
+    textTransform: "uppercase",
+    color: colors.tanDark,
+  },
+  sectionTitle: {
+    fontFamily: fonts.heading,
+    fontSize: 22,
+    color: colors.inkSoft,
+  },
+  card: {
+    borderRadius: 24,
+    backgroundColor: colors.white,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: "#D8CEC4",
+    padding: spacing.lg,
+    gap: spacing.md,
+  },
+  topRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    justifyContent: "space-between",
+    gap: spacing.md,
+  },
+  clinicIdentity: {
+    flex: 1,
+    gap: 4,
+  },
+  studioTag: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+  },
+  studioDot: {
+    width: 7,
+    height: 7,
+    borderRadius: radius.pill,
+    backgroundColor: colors.tanDark,
+  },
+  studioLabel: {
+    fontFamily: fonts.bodyMedium,
+    fontSize: 11,
+    color: colors.tanDark,
+  },
+  clinicName: {
+    fontFamily: fonts.heading,
+    fontSize: 22,
+    color: colors.inkSoft,
+  },
+  distancePill: {
+    paddingVertical: 5,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.pill,
+    backgroundColor: colors.blushSoft,
+  },
+  distanceText: {
+    fontFamily: fonts.bodyMedium,
+    fontSize: fontSize.caption,
+    color: colors.inkSoft,
+  },
+  address: {
+    fontFamily: fonts.body,
+    fontSize: fontSize.body,
+    lineHeight: 22,
+    color: colors.body,
+  },
+  metaList: {
+    paddingTop: spacing.sm,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: "#E6DDD4",
+    gap: spacing.xs + 2,
+  },
+  metaRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+  },
+  metaText: {
+    fontFamily: fonts.body,
+    fontSize: fontSize.small,
+    color: colors.inkSoft,
+  },
+  telemetryBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
+    borderRadius: 12,
+    backgroundColor: colors.creamDeep,
+  },
+  telemetryText: {
+    flex: 1,
+    fontFamily: fonts.bodyMedium,
+    fontSize: fontSize.caption,
+    color: colors.inkSoft,
+  },
+  errorText: {
+    fontFamily: fonts.body,
+    fontSize: fontSize.caption,
+    color: colors.tanDark,
+  },
+  actionsRow: {
+    flexDirection: "row",
+    gap: spacing.sm,
+    marginTop: spacing.xs,
+  },
+  gpsBtn: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: spacing.xs,
+    height: 44,
+    borderRadius: radius.pill,
+    backgroundColor: colors.cream,
+    borderWidth: 1,
+    borderColor: "#D8CEC4",
+  },
+  gpsBtnText: {
+    fontFamily: fonts.bodyMedium,
+    fontSize: fontSize.small,
+    color: colors.inkSoft,
+  },
+  mapsBtn: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: spacing.xs,
+    height: 44,
+    borderRadius: radius.pill,
+    backgroundColor: colors.inkSoft,
+  },
+  mapsBtnText: {
+    fontFamily: fonts.bodyMedium,
+    fontSize: fontSize.small,
+    color: colors.white,
+  },
+});

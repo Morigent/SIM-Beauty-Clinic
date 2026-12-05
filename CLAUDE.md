@@ -1,7 +1,11 @@
 @AGENTS.md
 
-1. always use style.js for the styling, never ever use inline styling or new style.js for a button. if there's a style that you can't find in style.js, tell me, and i will tell you what to do for it.
+1. Design tokens (`colors`, `fonts`, `spacing`, `radius`, `fontSize`, `hardShadowCard`) live in `src/theme/tokens.ts`. Every style rule must consume those tokens rather than hardcoding palette hex values or typography constants.
 
-2. when you need to add a new style to style.js, add it in the correct section. don't just add it at the end of the file.
+2. All stylesheets live inside `src/theme/styles/`, organized by target:
+   - `src/theme/styles/mobile/*.styles.ts` — mobile screen and mobile subcomponent styles
+   - `src/theme/styles/web/*.styles.ts` — web screen and landing section styles
+   - `src/theme/styles/components/*.styles.ts` — shared reusable UI component styles
+   - `src/theme/styles/routes/*.styles.ts` — shared Expo Router route styles (`admin`, `doctor`, `sign-in`)
 
-3. if i ask you to add component on some page, don't make your own component, reuse the components that i have, if you can't find the component that you need, tell me, and i will tell you what to do for it.
+3. Keep source files modular and maintainable (aim for <= 200–300 lines per file). Extract coherent UI sub-sections into focused components outside `src/app/`, and keep all backend/data access strictly backed by Supabase via `src/utils/api/*`.

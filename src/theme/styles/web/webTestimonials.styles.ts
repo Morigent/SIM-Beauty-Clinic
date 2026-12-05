@@ -1,0 +1,87 @@
+import { StyleSheet } from "react-native";
+import {
+  colors,
+  fonts,
+  fontSize,
+  hardShadowCard,
+  radius,
+  spacing,
+} from "../../tokens";
+
+export const webTestimonialsStyles = StyleSheet.create({
+  section: {
+    paddingTop: spacing.section,
+    paddingBottom: spacing.xxl,
+    marginTop: spacing.section,
+    backgroundColor: colors.creamDeep,
+  },
+  listContent: {
+    paddingHorizontal: spacing.xl,
+    paddingBottom: spacing.sm,
+  },
+  card: {
+    ...hardShadowCard,
+    padding: spacing.lg,
+    paddingTop: spacing.xxl + 8,
+    marginRight: spacing.lg,
+    minHeight: 220,
+    justifyContent: "space-between",
+  },
+  avatar: {
+    position: "absolute",
+    top: 10,
+    left: "50%",
+    marginLeft: -20,
+    width: 40,
+    height: 40,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: colors.ink,
+    backgroundColor: colors.tan,
+    alignItems: "center",
+    justifyContent: "center",
+    shadowColor: colors.ink,
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 4,
+  },
+  avatarText: {
+    color: colors.white,
+    fontFamily: "System",
+    fontSize: 15,
+    fontWeight: "700",
+  },
+  starsRow: {
+    flexDirection: "row",
+    justifyContent: "center",
+    marginBottom: spacing.sm,
+  },
+  star: {
+    fontSize: 14,
+    marginRight: 2,
+    top: 17,
+  },
+  starFilled: { color: colors.gold },
+  starEmpty: { color: colors.muted },
+  text: {
+    fontFamily: fonts.body,
+    fontSize: fontSize.small,
+    lineHeight: 18,
+    color: colors.body,
+    textAlign: "center",
+  },
+  author: {
+    fontFamily: fonts.bodyMedium,
+    fontSize: fontSize.caption,
+    color: colors.inkSoft,
+    marginTop: spacing.md,
+    textAlign: "center",
+  },
+  service: {
+    fontFamily: fonts.body,
+    fontSize: fontSize.caption,
+    color: colors.muted,
+    textAlign: "center",
+  },
+});

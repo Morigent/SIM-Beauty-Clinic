@@ -1,18 +1,8 @@
-import { useRef, useState } from "react";
-import {
-  Animated,
-  Pressable,
-  Text,
-  useWindowDimensions,
-  View,
-} from "react-native";
+import { useState } from "react";
+import { Pressable, Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { colors, styles } from "../theme/style";
-
-interface NavItem {
-  key: string;
-  label: string;
-}
+import { navbarStyles as s } from "../theme/styles/components/navbar.styles";
+import { HamburgerIcon, MobileMenuItem, NavLink } from "./NavbarItems";
 
 export interface NavbarProps {
   activeKey?: string;
@@ -21,7 +11,7 @@ export interface NavbarProps {
   brandName?: string;
 }
 
-const NAV_ITEMS: NavItem[] = [
+const NAV_ITEMS = [
   { key: "home", label: "Home" },
   { key: "our-service", label: "Our Service" },
   { key: "testimonial", label: "Testimonial" },
@@ -30,150 +20,6 @@ const NAV_ITEMS: NavItem[] = [
 ];
 
 const DESKTOP_BREAKPOINT = 768;
-
-function NavLink({
-  label,
-  isActive,
-  onPress,
-}: {
-  label: string;
-  isActive: boolean;
-  onPress: () => void;
-}) {
-  const [hovered, setHovered] = useState(false);
-  const scale = useRef(new Animated.Value(1)).current;
-
-  const handlePressIn = () => {
-    Animated.spring(scale, {
-      toValue: 0.85,
-      useNativeDriver: true,
-      speed: 30,
-      bounciness: 10,
-    }).start();
-  };
-  const handlePressOut = () => {
-    Animated.spring(scale, {
-      toValue: 1,
-      useNativeDriver: true,
-      speed: 20,
-      bounciness: 14,
-    }).start();
-  };
-
-  return (
-    <Pressable
-      onPress={onPress}
-      onPressIn={handlePressIn}
-      onPressOut={handlePressOut}
-      onHoverIn={() => setHovered(true)}
-      onHoverOut={() => setHovered(false)}
-      style={styles.navLinkPressable}
-      accessibilityRole="menuitem"
-    >
-      <Animated.View style={{ transform: [{ scale }] }}>
-        <Text
-          style={[
-            styles.navLink,
-            isActive && styles.navLinkActive,
-            hovered && !isActive && styles.navLinkHovered,
-          ]}
-        >
-          {label}
-        </Text>
-        <View
-          style={[
-            styles.navLinkUnderline,
-            (isActive || hovered) && styles.navLinkUnderlineVisible,
-          ]}
-        />
-      </Animated.View>
-    </Pressable>
-  );
-}
-
-function MobileMenuItem({
-  label,
-  isActive,
-  isLast,
-  onPress,
-}: {
-  label: string;
-  isActive: boolean;
-  isLast: boolean;
-  onPress: () => void;
-}) {
-  const scale = useRef(new Animated.Value(1)).current;
-
-  const handlePressIn = () => {
-    Animated.spring(scale, {
-      toValue: 0.95,
-      useNativeDriver: true,
-      speed: 30,
-      bounciness: 8,
-    }).start();
-  };
-  const handlePressOut = () => {
-    Animated.spring(scale, {
-      toValue: 1,
-      useNativeDriver: true,
-      speed: 20,
-      bounciness: 12,
-    }).start();
-  };
-
-  return (
-    <Pressable
-      onPress={onPress}
-      onPressIn={handlePressIn}
-      onPressOut={handlePressOut}
-      style={({ pressed }) => [
-        styles.navMobileMenuItem,
-        !isLast && styles.navMobileMenuItemBorder,
-        pressed && { backgroundColor: colors.creamDeep },
-      ]}
-      accessibilityRole="menuitem"
-    >
-      <Animated.View
-        style={{
-          flexDirection: "row",
-          alignItems: "center",
-          transform: [{ scale }],
-        }}
-      >
-        <View
-          style={[
-            styles.navMobileMenuDot,
-            isActive && styles.navMobileMenuDotActive,
-          ]}
-        />
-        <Text
-          style={[
-            styles.navMobileMenuText,
-            isActive && styles.navMobileMenuTextActive,
-          ]}
-        >
-          {label}
-        </Text>
-      </Animated.View>
-    </Pressable>
-  );
-}
-
-function HamburgerIcon({ open }: { open: boolean }) {
-  return (
-    <View style={styles.navHamburgerRoot}>
-      <View
-        style={[styles.navHamburgerBar, open && styles.navHamburgerBar1Open]}
-      />
-      <View
-        style={[styles.navHamburgerBar, open && styles.navHamburgerBarMidOpen]}
-      />
-      <View
-        style={[styles.navHamburgerBar, open && styles.navHamburgerBar3Open]}
-      />
-    </View>
-  );
-}
 
 export default function Navbar({
   activeKey = "home",
@@ -194,7 +40,7 @@ export default function Navbar({
   return (
     <View
       style={[
-        styles.navWrapper,
+        s.wrapper,
         {
           paddingTop: insets.top,
           paddingLeft: insets.left,
@@ -202,12 +48,13 @@ export default function Navbar({
         },
       ]}
     >
-      <View style={styles.navbar}>
-        <View style={styles.navLogoBlock}>
-          <Text style={styles.navLogo}>{brandName}</Text>
+      <View style={s.bar}>
+        <View style={s.logoBlock}>
+          <Text style={s.logo}>{brandName}</Text>
         </View>
-        {isDesktop && (
-          <View style={styles.navLinks}>
+
+        {isDesktop ? (
+          <View style={s.links}>
             {NAV_ITEMS.map((item) => (
               <NavLink
                 key={item.key}
@@ -217,33 +64,32 @@ export default function Navbar({
               />
             ))}
           </View>
-        )}
-        <View style={styles.navRightControls}>
+        ) : null}
+
+        <View style={s.rightControls}>
           <Pressable
             onPress={onSignInPress}
-            style={({ pressed }) => [
-              styles.navSignInBtn,
-              pressed && styles.navSignInBtnPressed,
-            ]}
+            style={({ pressed }) => [s.signInBtn, pressed && s.signInBtnPressed]}
             accessibilityRole="button"
             accessibilityLabel="Sign in"
           >
-            <Text style={styles.navSignInText}>Sign In</Text>
+            <Text style={s.signInText}>Sign In</Text>
           </Pressable>
-          {!isDesktop && (
+          {!isDesktop ? (
             <Pressable
               onPress={() => setMenuOpen((v) => !v)}
-              style={styles.navHamburger}
+              style={s.hamburger}
               accessibilityRole="button"
               accessibilityLabel={menuOpen ? "Close menu" : "Open menu"}
             >
               <HamburgerIcon open={menuOpen} />
             </Pressable>
-          )}
+          ) : null}
         </View>
       </View>
-      {menuOpen && !isDesktop && (
-        <View style={styles.navMobileMenu}>
+
+      {menuOpen && !isDesktop ? (
+        <View style={s.mobileMenu}>
           {NAV_ITEMS.map((item, idx) => (
             <MobileMenuItem
               key={item.key}
@@ -259,14 +105,14 @@ export default function Navbar({
               setMenuOpen(false);
             }}
             style={({ pressed }) => [
-              styles.navMobileSignInBtn,
-              pressed && { opacity: 0.8 },
+              s.mobileSignInBtn,
+              pressed && s.mobileSignInPressed,
             ]}
           >
-            <Text style={styles.navMobileSignInText}>Sign In</Text>
+            <Text style={s.mobileSignInText}>Sign In</Text>
           </Pressable>
         </View>
-      )}
+      ) : null}
     </View>
   );
 }

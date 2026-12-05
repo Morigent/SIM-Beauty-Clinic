@@ -1,0 +1,82 @@
+import { StyleSheet } from "react-native";
+import {
+  colors,
+  fonts,
+  fontSize,
+  hardShadowCard,
+  radius,
+  spacing,
+} from "../../tokens";
+
+export const signInStyles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    backgroundColor: colors.cream,
+    justifyContent: "center",
+    paddingHorizontal: spacing.xl,
+  },
+  card: {
+    ...hardShadowCard,
+    width: "100%",
+    maxWidth: 420,
+    alignSelf: "center",
+    padding: spacing.xl,
+  },
+  title: {
+    fontFamily: fonts.heading,
+    fontSize: fontSize.h2,
+    color: colors.inkSoft,
+    textAlign: "center",
+    marginBottom: spacing.xs,
+  },
+  subtitle: {
+    fontFamily: fonts.body,
+    fontSize: fontSize.body,
+    color: colors.body,
+    textAlign: "center",
+    marginBottom: spacing.xl,
+  },
+  label: {
+    fontFamily: fonts.bodyMedium,
+    fontSize: fontSize.small,
+    color: colors.inkSoft,
+    marginBottom: spacing.xs,
+  },
+  input: {
+    height: 48,
+    paddingHorizontal: spacing.md,
+    backgroundColor: colors.white,
+    borderWidth: 1,
+    borderColor: colors.ink,
+    borderRadius: radius.sm,
+    fontFamily: fonts.body,
+    fontSize: fontSize.base,
+    color: colors.inkSoft,
+    marginBottom: spacing.md,
+  },
+  button: {
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.tan,
+    paddingVertical: 12,
+    borderWidth: 1,
+    borderColor: colors.ink,
+    borderBottomWidth: 4,
+    borderRadius: radius.sm,
+    marginTop: spacing.sm,
+  },
+  buttonPressed: { opacity: 0.85, transform: [{ scale: 0.98 }] },
+  buttonText: {
+    fontFamily: fonts.bodyMedium,
+    fontSize: fontSize.base,
+    color: colors.white,
+  },
+  link: {
+    fontFamily: fonts.body,
+    fontSize: fontSize.small,
+    color: colors.body,
+    textAlign: "center",
+    marginTop: spacing.lg,
+  },
+  linkStrong: { fontFamily: fonts.bodyMedium, color: colors.tanDark },
+});
