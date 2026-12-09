@@ -6,7 +6,6 @@ use App\DTOs\Responses\DoctorResponseDTO;
 use App\DTOs\Responses\ServiceResponseDTO;
 use App\DTOs\Responses\SlideResponseDTO;
 use App\Models\Doctor;
-use App\Models\DoctorTreatment;
 use App\Models\Service;
 use App\Models\Slide;
 
@@ -21,8 +20,7 @@ class ClinicController extends Controller
         $slides = Slide::all()->map(fn(Slide $s) => SlideResponseDTO::fromModel($s));
         $doctors = Doctor::all()->map(fn(Doctor $d) => DoctorResponseDTO::fromModel($d));
         $services = Service::all()->map(fn(Service $sv) => ServiceResponseDTO::fromModel($sv));
-        $doctorTreatments = DoctorTreatment::with(['doctor', 'service'])->latest()->get();
 
-        return view('index', compact('slides', 'doctors', 'services', 'doctorTreatments'));
+        return view('index', compact('slides', 'doctors', 'services'));
     }
 }

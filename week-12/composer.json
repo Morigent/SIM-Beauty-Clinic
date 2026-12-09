@@ -1,7 +1,7 @@
 {
-    "name": "clinic/week-10",
+    "name": "clinic/week-12",
     "type": "project",
-    "description": "Tugas Praktikum Week 10 - SIM Beauty Clinic (RESTful API CRUD dengan PHP Request & Response DTO)",
+    "description": "Tugas Praktikum Week 12 - SIM Beauty Clinic (File Upload, Validasi Gambar, Public Storage & RESTful DTO)",
     "keywords": ["laravel", "clinic", "api", "dto", "crud"],
     "license": "MIT",
     "require": {

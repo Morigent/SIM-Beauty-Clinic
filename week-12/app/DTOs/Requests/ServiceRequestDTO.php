@@ -19,7 +19,7 @@ readonly class ServiceRequestDTO
             name: (string) $request->input('name'),
             description: (string) $request->input('description'),
             status: (string) ($request->input('status') ?? 'available'),
-            image: (string) ($request->input('image') ?? ($defaultImage ?? '/assets/images/treatment.jpg')),
+            image: (string) ($request->input('image') ?? ($defaultImage ?? '/assets/section.jpg')),
         );
     }
 

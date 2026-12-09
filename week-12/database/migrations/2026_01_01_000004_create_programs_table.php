@@ -11,8 +11,8 @@ return new class extends Migration
         if (!Schema::hasTable('programs')) {
             Schema::create('programs', function (Blueprint $table) {
                 $table->id();
-                $table->string('name');
-                $table->text('description')->nullable();
+                $table->string('nama');
+                $table->text('deskripsi')->nullable();
                 $table->timestamps();
             });
         }

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 class Program extends Model
 {
@@ -12,11 +13,14 @@ class Program extends Model
     protected $table = 'programs';
 
     protected $fillable = [
-        'name',
-        'description',
+        'nama',
+        'deskripsi',
         'image',
     ];
 
+    /**
+     * URL publik gambar dari Laravel public storage disk.
+     */
     public function getImageUrlAttribute(): ?string
     {
         if (!$this->image) {
@@ -28,5 +32,15 @@ class Program extends Model
         }
 
         return asset('storage/' . ltrim($this->image, '/'));
+    }
+
+    /**
+     * Hapus file fisik gambar dari disk public bila ada.
+     */
+    public function deleteImageFile(): void
+    {
+        if ($this->image && Storage::disk('public')->exists($this->image)) {
+            Storage::disk('public')->delete($this->image);
+        }
     }
 }

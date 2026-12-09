@@ -21,7 +21,7 @@ readonly class DoctorRequestDTO
             specialty: (string) $request->input('specialty'),
             patients: (string) ($request->input('patients') ?? '1.0k+ Pasien'),
             status: (string) ($request->input('status') ?? 'available'),
-            image: (string) ($request->input('image') ?? ($defaultImage ?? '/assets/images/doctor.jpg')),
+            image: (string) ($request->input('image') ?? ($defaultImage ?? '/assets/Dokter1.jpg')),
         );
     }
 
