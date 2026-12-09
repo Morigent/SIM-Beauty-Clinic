@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Klinik kecantikan dengan JWT Authentication, RESTful API CRUD dan Request-Response DTO.">
-    <title>Week 10 — Klinik Kecantikan (JWT Auth, RESTful CRUD & DTO)</title>
+    <meta name="description" content="Klinik kecantikan dengan RESTful API CRUD dan Request-Response DTO.">
+    <title>Week 10 — Klinik Kecantikan (RESTful API CRUD & DTO)</title>
     
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -69,7 +69,9 @@
             transition: background 0.2s;
         }
 
-        .btn-api-modal:hover { background: #c55627; }
+        .btn-api-modal:hover {
+            background: #c55627;
+        }
 
         /* Header */
         header {
@@ -93,10 +95,22 @@
             color: var(--teal-dark);
         }
 
-        .logo-icon { font-size: 1.4rem; color: var(--orange); }
-        .logo-text { font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 700; }
+        .logo-icon {
+            font-size: 1.4rem;
+            color: var(--orange);
+        }
 
-        nav { display: flex; gap: 1.8rem; }
+        .logo-text {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.6rem;
+            font-weight: 700;
+        }
+
+        nav {
+            display: flex;
+            gap: 1.8rem;
+        }
+
         .nav-link {
             text-decoration: none;
             color: #4b5563;
@@ -104,7 +118,17 @@
             font-size: 0.95rem;
             transition: color 0.2s;
         }
-        .nav-link:hover, .nav-link.active { color: var(--teal-dark); font-weight: 600; }
+
+        .nav-link:hover, .nav-link.active {
+            color: var(--teal-dark);
+            font-weight: 600;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
 
         .btn-janji {
             background: var(--teal);
@@ -114,9 +138,14 @@
             text-decoration: none;
             font-size: 0.9rem;
             font-weight: 600;
+            transition: background 0.2s;
         }
 
-        /* Hero */
+        .btn-janji:hover {
+            background: var(--teal-dark);
+        }
+
+        /* Hero Carousel */
         .server-hero {
             position: relative;
             padding: 4rem 3rem;
@@ -134,8 +163,14 @@
             gap: 3rem;
         }
 
-        .server-slide.is-active { display: grid; }
-        .server-slide-copy { max-width: 620px; }
+        .server-slide.is-active {
+            display: grid;
+        }
+
+        .server-slide-copy {
+            max-width: 620px;
+        }
+
         .hero-eyebrow {
             color: var(--teal-dark);
             font-size: 0.85rem;
@@ -168,12 +203,19 @@
             border-radius: 999px;
             text-decoration: none;
             font-weight: 600;
+            transition: transform 0.2s, background 0.2s;
+        }
+
+        .btn-action:hover {
+            background: #092c26;
+            transform: translateY(-2px);
         }
 
         .server-slide-image {
             width: 100%;
             height: 380px;
             object-fit: cover;
+            object-position: top center;
             border-radius: 130px 130px 18px 18px;
             box-shadow: 0 20px 60px rgba(13, 92, 78, 0.25);
         }
@@ -194,20 +236,41 @@
             border-radius: 50%;
             background: rgba(26, 107, 94, 0.3);
             cursor: pointer;
+            transition: width 0.2s, border-radius 0.2s, background 0.2s;
         }
 
-        .hero-dot.is-active { width: 28px; border-radius: 6px; background: var(--teal-dark); }
+        .hero-dot.is-active {
+            width: 28px;
+            border-radius: 6px;
+            background: var(--teal-dark);
+        }
 
         /* Generic Section */
-        .section { padding: 5rem 3rem; max-width: 1200px; margin: 0 auto; }
-        .section-header { text-align: center; margin-bottom: 3.5rem; }
+        .section {
+            padding: 5rem 3rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 3.5rem;
+        }
+
         .section-title {
             font-family: 'Playfair Display', serif;
             font-size: 2.3rem;
             color: var(--teal-dark);
             margin-bottom: 0.8rem;
         }
-        .section-underline { width: 60px; height: 3px; background: var(--orange); margin: 0 auto; border-radius: 2px; }
+
+        .section-underline {
+            width: 60px;
+            height: 3px;
+            background: var(--orange);
+            margin: 0 auto;
+            border-radius: 2px;
+        }
 
         /* Doctors Grid */
         .doctors-grid {
@@ -222,6 +285,12 @@
             border-radius: 16px;
             overflow: hidden;
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .doctor-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
         }
 
         .doctor-number {
@@ -240,26 +309,64 @@
             font-weight: 700;
         }
 
-        .doctor-img-wrap { width: 100%; height: 260px; overflow: hidden; }
-        .doctor-img { width: 100%; height: 100%; object-fit: cover; }
-        .doctor-info { padding: 1.5rem; text-align: left; }
-        .doctor-name { font-size: 1.15rem; font-weight: 700; color: #111827; }
-        .doctor-spec { color: #6b7280; font-size: 0.9rem; margin-bottom: 0.4rem; }
-        .doctor-stats { color: var(--teal); font-size: 0.85rem; font-weight: 600; margin-bottom: 0.8rem; }
+        .doctor-img-wrap {
+            width: 100%;
+            height: 260px;
+            overflow: hidden;
+        }
 
+        .doctor-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s;
+        }
+
+        .doctor-card:hover .doctor-img {
+            transform: scale(1.03);
+        }
+
+        .doctor-info {
+            padding: 1.5rem;
+            text-align: left;
+        }
+
+        .doctor-name {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 0.2rem;
+        }
+
+        .doctor-spec {
+            color: #6b7280;
+            font-size: 0.9rem;
+            margin-bottom: 0.4rem;
+        }
+
+        .doctor-stats {
+            color: var(--teal);
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 0.8rem;
+        }
+
+        /* Badges */
         .status-badge {
             display: inline-flex;
             align-items: center;
+            width: fit-content;
             padding: 0.3rem 0.8rem;
             border-radius: 999px;
             font-size: 0.75rem;
             font-weight: 700;
         }
+
         .status-available { color: #17664f; background: #dff5eb; }
         .status-limited { color: #8a5a00; background: #fff0c2; }
         .status-unavailable { color: #9b3543; background: #fde3e6; }
 
-        /* Services */
+        /* Services Layout */
         .services-layout {
             display: grid;
             grid-template-columns: minmax(240px, 320px) 1fr;
@@ -270,25 +377,143 @@
             box-shadow: 0 4px 25px rgba(0, 0, 0, 0.05);
         }
 
-        .services-sidebar { display: flex; flex-direction: column; gap: 0.8rem; }
+        .services-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
         .service-btn {
             display: flex;
             align-items: center;
             justify-content: space-between;
+            gap: 0.5rem;
             padding: 1rem 1.2rem;
             background: #f9fafb;
             border: 1px solid #e5e7eb;
             border-radius: 12px;
             cursor: pointer;
+            text-align: left;
+            font-size: 0.95rem;
             font-weight: 600;
+            color: #374151;
+            transition: all 0.2s;
         }
-        .service-btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
-        .service-btn:disabled { cursor: not-allowed; opacity: 0.5; }
-        .service-content { background: #fdfefe; border-radius: 16px; padding: 1.5rem; }
-        .service-img-wrap { width: 100%; height: 280px; border-radius: 14px; overflow: hidden; margin-bottom: 1.5rem; }
-        .service-img { width: 100%; height: 100%; object-fit: cover; }
 
-        /* API Tester Console */
+        .service-btn:hover:not(:disabled) {
+            background: #eef8f5;
+            border-color: var(--teal);
+        }
+
+        .service-btn.active {
+            background: var(--teal);
+            color: #fff;
+            border-color: var(--teal);
+        }
+
+        .service-btn.active .service-number {
+            color: #fff;
+        }
+
+        .service-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.5;
+            background: #f3f4f6;
+        }
+
+        .service-number {
+            color: var(--orange);
+            font-weight: 700;
+            margin-right: 0.4rem;
+        }
+
+        .service-content {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background: #fdfefe;
+            border-radius: 16px;
+            padding: 1.5rem;
+            border: 1px solid #f0fdf9;
+        }
+
+        .service-img-wrap {
+            width: 100%;
+            height: 280px;
+            border-radius: 14px;
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+        }
+
+        .service-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .service-desc-card h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.6rem;
+            color: var(--teal-dark);
+            margin-bottom: 0.6rem;
+        }
+
+        .service-desc-card p {
+            color: #4b5563;
+            font-size: 1rem;
+            line-height: 1.7;
+        }
+
+        /* Review Section */
+        .review-section {
+            background: linear-gradient(135deg, #0d5c4e 0%, var(--teal-dark) 100%);
+            border-radius: 24px;
+            padding: 3.5rem;
+            color: #fff;
+            text-align: center;
+            margin: 2rem auto 5rem;
+            max-width: 1200px;
+        }
+
+        .quote-icon {
+            font-size: 3rem;
+            color: var(--orange);
+            line-height: 1;
+            margin-bottom: 1rem;
+        }
+
+        .review-text {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.4rem;
+            font-style: italic;
+            max-width: 750px;
+            margin: 0 auto 2rem;
+            line-height: 1.6;
+        }
+
+        .reviewer {
+            display: inline-flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .reviewer-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #fff;
+            color: var(--teal-dark);
+            display: grid;
+            place-items: center;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        .reviewer-info { text-align: left; }
+        .reviewer-name { font-weight: 700; font-size: 1rem; }
+        .stars { color: #fbbf24; font-size: 0.9rem; }
+
+        /* API Tester Section */
         .api-tester-card {
             background: #111827;
             color: #f3f4f6;
@@ -311,63 +536,93 @@
 
         .api-tester-title {
             font-family: 'Fira Code', monospace;
-            font-size: 1.2rem;
+            font-size: 1.3rem;
             color: #38bdf8;
             display: flex;
             align-items: center;
             gap: 0.5rem;
         }
 
-        .api-tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+        .api-tabs {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
         .api-tab-btn {
             background: #1f2937;
             color: #9ca3af;
             border: 1px solid #374151;
-            padding: 0.45rem 0.9rem;
+            padding: 0.5rem 1rem;
             border-radius: 8px;
             cursor: pointer;
             font-family: 'Fira Code', monospace;
-            font-size: 0.8rem;
+            font-size: 0.85rem;
+            transition: all 0.2s;
         }
-        .api-tab-btn.active, .api-tab-btn:hover { background: #0284c7; color: #fff; border-color: #0284c7; }
-        .api-tab-btn.auth-tab { background: #9333ea; color: #fff; border-color: #a855f7; }
-        .api-tab-btn.auth-tab.active { background: #7e22ce; border-color: #c084fc; }
 
-        .api-console-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
-        .api-form-panel { background: #1f2937; padding: 1.5rem; border-radius: 12px; }
-        .form-group { margin-bottom: 0.9rem; }
+        .api-tab-btn.active, .api-tab-btn:hover {
+            background: #0284c7;
+            color: #fff;
+            border-color: #0284c7;
+        }
+
+        .api-console-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .api-form-panel {
+            background: #1f2937;
+            padding: 1.5rem;
+            border-radius: 12px;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
         .form-group label {
             display: block;
-            font-size: 0.75rem;
+            font-size: 0.8rem;
             font-family: 'Fira Code', monospace;
             color: #9ca3af;
             margin-bottom: 0.3rem;
         }
+
         .form-control {
             width: 100%;
-            padding: 0.55rem 0.75rem;
+            padding: 0.6rem 0.8rem;
             background: #111827;
             border: 1px solid #374151;
             border-radius: 6px;
             color: #fff;
-            font-size: 0.85rem;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
         }
-        .form-control:focus { outline: none; border-color: #38bdf8; }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #38bdf8;
+        }
 
         .btn-submit-api {
             background: #059669;
             color: #fff;
             border: 0;
-            padding: 0.7rem 1.2rem;
+            padding: 0.7rem 1.5rem;
             border-radius: 8px;
             font-weight: 600;
             cursor: pointer;
             width: 100%;
+            transition: background 0.2s;
             font-family: 'Fira Code', monospace;
-            font-size: 0.85rem;
         }
-        .btn-submit-api.btn-auth { background: #9333ea; }
-        .btn-submit-api.btn-auth:hover { background: #7e22ce; }
+
+        .btn-submit-api:hover {
+            background: #047857;
+        }
 
         .api-response-panel {
             background: #030712;
@@ -389,32 +644,26 @@
             padding-bottom: 0.4rem;
         }
 
-        .status-badge-api { padding: 0.1rem 0.5rem; border-radius: 4px; font-weight: 700; }
+        .status-badge-api {
+            padding: 0.1rem 0.5rem;
+            border-radius: 4px;
+            font-weight: 700;
+        }
+
         .status-200 { background: #065f46; color: #34d399; }
-        .status-404, .status-401 { background: #991b1b; color: #f87171; }
+        .status-404 { background: #991b1b; color: #f87171; }
 
         .api-output {
             font-family: 'Fira Code', monospace;
-            font-size: 0.78rem;
+            font-size: 0.8rem;
             color: #a7f3d0;
             overflow: auto;
-            max-height: 340px;
+            max-height: 320px;
             white-space: pre-wrap;
             flex-grow: 1;
         }
 
-        .jwt-token-box {
-            background: #1e1b4b;
-            border: 1px dashed #6366f1;
-            padding: 0.6rem;
-            border-radius: 6px;
-            font-family: 'Fira Code', monospace;
-            font-size: 0.75rem;
-            color: #c7d2fe;
-            word-break: break-all;
-            margin-top: 0.8rem;
-        }
-
+        /* Footer */
         footer {
             background: #fff;
             border-top: 1px solid #e5e7eb;
@@ -423,6 +672,7 @@
             color: #6b7280;
             font-size: 0.9rem;
         }
+
         .footer-inner {
             max-width: 1200px;
             margin: 0 auto 2rem;
@@ -430,8 +680,17 @@
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
+            gap: 1.5rem;
         }
-        .footer-links a { color: #4b5563; text-decoration: none; margin-left: 1.5rem; }
+
+        .footer-links a {
+            color: #4b5563;
+            text-decoration: none;
+            margin-left: 1.5rem;
+            font-weight: 500;
+        }
+
+        .footer-links a:hover { color: var(--teal); }
 
         @media (max-width: 860px) {
             header { padding: 1rem 1.5rem; }
@@ -439,7 +698,10 @@
             .server-slide, .server-slide.is-active { grid-template-columns: 1fr; text-align: center; }
             .server-slide-image { height: 260px; max-width: 280px; margin: 0 auto; }
             .section { padding: 3rem 1.5rem; }
-            .services-layout, .api-console-layout { grid-template-columns: 1fr; }
+            .services-layout { grid-template-columns: 1fr; padding: 1.5rem; }
+            .api-console-layout { grid-template-columns: 1fr; }
+            .footer-inner { flex-direction: column; text-align: center; }
+            .footer-links a { margin: 0 0.8rem; }
         }
     </style>
 </head>
@@ -447,10 +709,9 @@
 
     <!-- Top API Banner -->
     <div class="api-banner">
-        <span>🔐 <strong>Week 10 JWT Authentication & RESTful API Active</strong></span>
-        <span class="api-badge">Endpoint Auth: POST /api/auth/login</span>
-        <span class="api-badge">Testing Auth: GET /api/auth/me</span>
-        <button class="btn-api-modal" onclick="document.getElementById('api-tester').scrollIntoView({behavior: 'smooth'})">Coba JWT & API Tester ↓</button>
+        <span>⚡ <strong>Week 10 RESTful API</strong> Aktif: Semua Request & Response melewati <strong>PHP DTOs</strong></span>
+        <span class="api-badge">GET/POST/PUT/DELETE /api/*</span>
+        <button class="btn-api-modal" onclick="document.getElementById('api-tester').scrollIntoView({behavior: 'smooth'})">Coba API Tester Live ↓</button>
     </div>
 
     <!-- Header Navigation -->
@@ -463,13 +724,15 @@
             <a href="#hero" class="nav-link active">Beranda</a>
             <a href="#doctors" class="nav-link">Dokter</a>
             <a href="#services" class="nav-link">Layanan</a>
-            <a href="#api-tester" class="nav-link">JWT & REST API</a>
+            <a href="#api-tester" class="nav-link">REST API Tester</a>
         </nav>
-        <a class="btn-janji" href="#services">Buat Janji</a>
+        <div class="header-actions">
+            <a class="btn-janji" href="#services">Buat Janji</a>
+        </div>
     </header>
 
     <main>
-        <!-- Hero Section dari Database via SlideResponseDTO -->
+        <!-- Hero Section dari SlideResponseDTO (Database via DTO) -->
         <section class="hero server-hero" id="hero">
             @foreach ($slides as $index => $slide)
                 <article class="server-slide {{ $index === 0 ? 'is-active' : '' }}" data-slide="{{ $index }}">
@@ -496,13 +759,13 @@
             </div>
         </section>
 
-        <!-- Doctors Grid dari Database via DoctorResponseDTO -->
+        <!-- Doctors Section dari DoctorResponseDTO (Database via DTO) -->
         <section class="section doctors-section" id="doctors">
             <div class="section-header">
-                <h2 class="section-title">Dokter Kami (Response DTO Loaded)</h2>
+                <h2 class="section-title">Dokter Kami (DTO Loaded)</h2>
                 <div class="section-underline"></div>
             </div>
-            <div class="doctors-grid">
+            <div class="doctors-grid" id="doctors-container">
                 @foreach ($doctors as $index => $doctor)
                     <article class="doctor-card" id="doctor-card-{{ $doctor->id }}">
                         <span class="doctor-number">{{ $index + 1 }}</span>
@@ -517,17 +780,19 @@
                             <p class="doctor-name">{{ $doctor->name }}</p>
                             <p class="doctor-spec">{{ $doctor->specialty }}</p>
                             <p class="doctor-stats">{{ $doctor->patients }}</p>
-                            <span class="status-badge {{ $doctor->badgeClass }}">{{ $doctor->statusLabel }}</span>
+                            <span class="status-badge {{ $doctor->badgeClass }}">
+                                {{ $doctor->statusLabel }}
+                            </span>
                         </div>
                     </article>
                 @endforeach
             </div>
         </section>
 
-        <!-- Services Section dari Database via ServiceResponseDTO -->
+        <!-- Services Section dari ServiceResponseDTO (Database via DTO) -->
         <section class="section services-section" id="services">
             <div class="section-header">
-                <h2 class="section-title">Layanan Kami (Response DTO Loaded)</h2>
+                <h2 class="section-title">Layanan Kami (DTO Loaded)</h2>
                 <div class="section-underline"></div>
             </div>
             <div class="services-layout">
@@ -566,69 +831,37 @@
             </div>
         </section>
 
-        <!-- LIVE REST API & JWT TESTER CONSOLE -->
+        <!-- LIVE REST API TESTER CONSOLE -->
         <section class="section" id="api-tester">
             <div class="api-tester-card">
                 <div class="api-tester-header">
                     <div class="api-tester-title">
-                        <span>🔐</span>
-                        <span>Interactive JWT Auth & RESTful CRUD Console</span>
+                        <span>⚡</span>
+                        <span>REST API Tester (Live Request & Response DTO)</span>
                     </div>
                     <div class="api-tabs">
-                        <button class="api-tab-btn auth-tab active" onclick="switchApiTab('jwt-login')">🔑 POST /auth/login</button>
-                        <button class="api-tab-btn auth-tab" onclick="switchApiTab('jwt-me')">🛡️ GET /auth/me (Testing Auth)</button>
-                        <button class="api-tab-btn" onclick="switchApiTab('list-doctors')">GET /doctors</button>
+                        <button class="api-tab-btn active" onclick="switchApiTab('list-doctors')">GET /doctors</button>
                         <button class="api-tab-btn" onclick="switchApiTab('create-doctor')">POST /doctors</button>
                         <button class="api-tab-btn" onclick="switchApiTab('list-services')">GET /services</button>
+                        <button class="api-tab-btn" onclick="switchApiTab('create-service')">POST /services</button>
                     </div>
                 </div>
 
                 <div class="api-console-layout">
                     <!-- Form Panel -->
                     <div class="api-form-panel">
-                        <!-- Panel 1: JWT Login -->
-                        <div id="panel-jwt-login" class="api-panel">
-                            <p style="margin-bottom: 0.8rem; color: #c084fc; font-size: 0.85rem; font-weight: 600;">
-                                1. ENDPOINT LOGIN: POST /api/auth/login (Mengambil user dari Database & Return JWT)
-                            </p>
-                            <div class="form-group">
-                                <label>EMAIL PENGGUNA (DATABASE USER):</label>
-                                <input type="email" id="login-email" class="form-control" value="admin@klinik.com">
-                            </div>
-                            <div class="form-group">
-                                <label>PASSWORD:</label>
-                                <input type="password" id="login-password" class="form-control" value="password123">
-                            </div>
-                            <button class="btn-submit-api btn-auth" onclick="executeJwtLogin()">LOGIN & DAPATKAN TOKEN JWT</button>
-
-                            <div class="jwt-token-box" id="jwt-saved-preview">
-                                <strong>Status Token JWT:</strong> Belum login. Klik tombol di atas untuk login.
-                            </div>
-                        </div>
-
-                        <!-- Panel 2: Test Authentication /api/auth/me -->
-                        <div id="panel-jwt-me" class="api-panel" style="display: none;">
-                            <p style="margin-bottom: 0.8rem; color: #c084fc; font-size: 0.85rem; font-weight: 600;">
-                                2. ENDPOINT TESTING AUTENTIKASI: GET /api/auth/me
-                            </p>
-                            <p style="margin-bottom: 1rem; color: #9ca3af; font-size: 0.8rem;">
-                                Endpoint ini dilindungi oleh <code>JwtMiddleware</code>. Mengirimkan token JWT di header <code>Authorization: Bearer &lt;token&gt;</code> dan mengambil data user asli dari database.
-                            </p>
-                            <button class="btn-submit-api btn-auth" onclick="executeTestAuthMe()">KIRIM REQUEST: GET /api/auth/me (TEST AUTH)</button>
-                        </div>
-
-                        <!-- Panel 3: List Doctors -->
-                        <div id="panel-list-doctors" class="api-panel" style="display: none;">
-                            <p style="margin-bottom: 1rem; color: #9ca3af; font-size: 0.85rem;">
-                                Mengambil seluruh data dokter lewat endpoint REST API via <code>DoctorResponseDTO</code>.
+                        <!-- Panel 1: List Doctors -->
+                        <div id="panel-list-doctors" class="api-panel">
+                            <p style="margin-bottom: 1rem; color: #9ca3af; font-size: 0.9rem;">
+                                Mengambil seluruh data dokter lewat endpoint REST API. Output diformat lewat <code>DoctorResponseDTO</code>.
                             </p>
                             <button class="btn-submit-api" onclick="executeApiGet('/api/doctors')">KIRIM REQUEST: GET /api/doctors</button>
                         </div>
 
-                        <!-- Panel 4: Create Doctor -->
+                        <!-- Panel 2: Create Doctor -->
                         <div id="panel-create-doctor" class="api-panel" style="display: none;">
-                            <p style="margin-bottom: 0.8rem; color: #9ca3af; font-size: 0.85rem;">
-                                Menambahkan dokter baru lewat <code>DoctorRequestDTO</code>.
+                            <p style="margin-bottom: 1rem; color: #9ca3af; font-size: 0.9rem;">
+                                Menambahkan dokter baru. Input ditransformasi ke <code>DoctorRequestDTO</code> sebelum disimpan ke DB.
                             </p>
                             <div class="form-group">
                                 <label>NAMA DOKTER:</label>
@@ -652,12 +885,36 @@
                             <button class="btn-submit-api" onclick="executeCreateDoctor()">KIRIM REQUEST: POST /api/doctors</button>
                         </div>
 
-                        <!-- Panel 5: List Services -->
+                        <!-- Panel 3: List Services -->
                         <div id="panel-list-services" class="api-panel" style="display: none;">
-                            <p style="margin-bottom: 1rem; color: #9ca3af; font-size: 0.85rem;">
-                                Mengambil seluruh data layanan lewat endpoint REST API via <code>ServiceResponseDTO</code>.
+                            <p style="margin-bottom: 1rem; color: #9ca3af; font-size: 0.9rem;">
+                                Mengambil seluruh data layanan lewat endpoint REST API. Output diformat lewat <code>ServiceResponseDTO</code>.
                             </p>
                             <button class="btn-submit-api" onclick="executeApiGet('/api/services')">KIRIM REQUEST: GET /api/services</button>
+                        </div>
+
+                        <!-- Panel 4: Create Service -->
+                        <div id="panel-create-service" class="api-panel" style="display: none;">
+                            <p style="margin-bottom: 1rem; color: #9ca3af; font-size: 0.9rem;">
+                                Menambahkan layanan baru lewat <code>ServiceRequestDTO</code>.
+                            </p>
+                            <div class="form-group">
+                                <label>NAMA LAYANAN:</label>
+                                <input type="text" id="srv-name" class="form-control" value="Collagen Booster Treatment">
+                            </div>
+                            <div class="form-group">
+                                <label>DESKRIPSI:</label>
+                                <textarea id="srv-desc" class="form-control" rows="2">Perawatan intensif peremajaan kulit untuk menstimulasi produksi kolagen alami wajah.</textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>STATUS:</label>
+                                <select id="srv-status" class="form-control">
+                                    <option value="available">Available (Tersedia)</option>
+                                    <option value="limited">Limited (Terbatas)</option>
+                                    <option value="unavailable">Unavailable (Tidak Tersedia)</option>
+                                </select>
+                            </div>
+                            <button class="btn-submit-api" onclick="executeCreateService()">KIRIM REQUEST: POST /api/services</button>
                         </div>
                     </div>
 
@@ -667,8 +924,21 @@
                             <span>RESPONSE JSON (DTO OUTPUT):</span>
                             <span id="api-status-code" class="status-badge-api status-200">READY</span>
                         </div>
-                        <pre class="api-output" id="api-output">// Respon JSON akan muncul di sini secara real-time...</pre>
+                        <pre class="api-output" id="api-output">// Klik tombol "KIRIM REQUEST" untuk melihat respon JSON dari REST API...</pre>
                     </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Review Section -->
+        <section class="review-section" id="review">
+            <p class="quote-icon">&ldquo;</p>
+            <p class="review-text">Perawatan yang sangat nyaman, dokter komunikatif, dan fasilitas klinik medis modern yang menenangkan.</p>
+            <div class="reviewer">
+                <div class="reviewer-avatar">F</div>
+                <div class="reviewer-info">
+                    <p class="reviewer-name">Fatima Al-Said</p>
+                    <div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
                 </div>
             </div>
         </section>
@@ -685,18 +955,16 @@
                 <a href="#hero">Beranda</a>
                 <a href="#doctors">Dokter</a>
                 <a href="#services">Layanan</a>
-                <a href="#api-tester">JWT Auth & API</a>
+                <a href="#api-tester">REST API</a>
             </div>
         </div>
-        <p>&copy; {{ date('Y') }} Klinik Kecantikan. (Tugas Praktikum Week 10 — JWT Authentication, RESTful API & DTOs)</p>
+        <p>&copy; {{ date('Y') }} Klinik Kecantikan. (Tugas Praktikum Week 10 — RESTful API CRUD & PHP DTOs)</p>
     </footer>
 
-    <!-- Interactive Client Script -->
+    <!-- Interactive Client Script (Slider, Service Tab, & REST API Tester) -->
     <script>
-        let currentJwtToken = '';
-
         document.addEventListener('DOMContentLoaded', () => {
-            // Slider
+            // 1. Hero Slider
             const slides = document.querySelectorAll('.server-slide');
             const dots = document.querySelectorAll('.hero-dot');
             let currentIndex = 0;
@@ -709,21 +977,27 @@
                 currentIndex = index;
             }
 
-            function nextSlide() { goToSlide((currentIndex + 1) % slides.length); }
+            function nextSlide() {
+                goToSlide((currentIndex + 1) % slides.length);
+            }
 
             dots.forEach((dot, index) => {
                 dot.addEventListener('click', () => {
                     goToSlide(index);
-                    clearInterval(slideInterval);
-                    slideInterval = setInterval(nextSlide, 4500);
+                    resetTimer();
                 });
             });
 
-            if (slides.length > 1) {
+            function resetTimer() {
+                clearInterval(slideInterval);
                 slideInterval = setInterval(nextSlide, 4500);
             }
 
-            // Services Tab
+            if (slides.length > 1) {
+                resetTimer();
+            }
+
+            // 2. Service Tab Selection
             const serviceBtns = document.querySelectorAll('.service-btn:not(:disabled)');
             const serviceTitle = document.getElementById('service-title');
             const serviceDesc = document.getElementById('service-desc');
@@ -739,74 +1013,23 @@
                     if (serviceImg && btn.dataset.image) {
                         serviceImg.src = btn.dataset.image;
                         serviceImg.onerror = function() {
-                            if (btn.dataset.fallbackImage) serviceImg.src = btn.dataset.fallbackImage;
+                            if (btn.dataset.fallbackImage) {
+                                serviceImg.src = btn.dataset.fallbackImage;
+                            }
                         };
                     }
                 });
             });
         });
 
+        // 3. API Tester Functions
         function switchApiTab(tabName) {
             document.querySelectorAll('.api-tab-btn').forEach(b => b.classList.remove('active'));
             event.target.classList.add('active');
 
             document.querySelectorAll('.api-panel').forEach(p => p.style.display = 'none');
-            const target = document.getElementById('panel-' + tabName);
-            if (target) target.style.display = 'block';
-        }
-
-        async function executeJwtLogin() {
-            const email = document.getElementById('login-email').value;
-            const password = document.getElementById('login-password').value;
-
-            const outputEl = document.getElementById('api-output');
-            const statusEl = document.getElementById('api-status-code');
-            outputEl.textContent = 'Mengirim request login POST /api/auth/login ke database...';
-
-            try {
-                const res = await fetch('/api/auth/login', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-                    body: JSON.stringify({ email, password })
-                });
-                const data = await res.json();
-                statusEl.textContent = 'HTTP ' + res.status;
-                statusEl.className = 'status-badge-api ' + (res.ok ? 'status-200' : 'status-401');
-                outputEl.textContent = JSON.stringify(data, null, 2);
-
-                if (res.ok && data.data && data.data.access_token) {
-                    currentJwtToken = data.data.access_token;
-                    document.getElementById('jwt-saved-preview').innerHTML = 
-                        '<strong style="color:#34d399;">✓ Token JWT Tersimpan di Memory:</strong><br><span style="font-size:0.7rem; color:#a5b4fc;">' + currentJwtToken.substring(0, 40) + '...</span><br><em style="color:#9ca3af;">(Sekarang kamu bisa klik tab "GET /auth/me" untuk menguji token ini!)</em>';
-                }
-            } catch (err) {
-                statusEl.textContent = 'ERROR';
-                statusEl.className = 'status-badge-api status-401';
-                outputEl.textContent = 'Gagal: ' + err.message;
-            }
-        }
-
-        async function executeTestAuthMe() {
-            const outputEl = document.getElementById('api-output');
-            const statusEl = document.getElementById('api-status-code');
-            outputEl.textContent = 'Mengirim GET /api/auth/me dengan Header Authorization: Bearer ' + (currentJwtToken ? currentJwtToken.substring(0, 15) + '...' : '(KOSONG)') + '...';
-
-            try {
-                const headers = { 'Accept': 'application/json' };
-                if (currentJwtToken) {
-                    headers['Authorization'] = 'Bearer ' + currentJwtToken;
-                }
-
-                const res = await fetch('/api/auth/me', { method: 'GET', headers });
-                const data = await res.json();
-                statusEl.textContent = 'HTTP ' + res.status;
-                statusEl.className = 'status-badge-api ' + (res.ok ? 'status-200' : 'status-401');
-                outputEl.textContent = JSON.stringify(data, null, 2);
-            } catch (err) {
-                statusEl.textContent = 'ERROR';
-                statusEl.className = 'status-badge-api status-401';
-                outputEl.textContent = 'Gagal: ' + err.message;
-            }
+            const targetPanel = document.getElementById('panel-' + tabName);
+            if (targetPanel) targetPanel.style.display = 'block';
         }
 
         async function executeApiGet(endpoint) {
@@ -815,7 +1038,7 @@
             outputEl.textContent = 'Memuat dari ' + endpoint + '...';
 
             try {
-                const res = await fetch(endpoint, { headers: { 'Accept': 'application/json' } });
+                const res = await fetch(endpoint);
                 const data = await res.json();
                 statusEl.textContent = 'HTTP ' + res.status;
                 statusEl.className = 'status-badge-api ' + (res.ok ? 'status-200' : 'status-404');
@@ -823,7 +1046,7 @@
             } catch (err) {
                 statusEl.textContent = 'ERROR';
                 statusEl.className = 'status-badge-api status-404';
-                outputEl.textContent = 'Gagal: ' + err.message;
+                outputEl.textContent = 'Gagal menghubungi server: ' + err.message;
             }
         }
 
@@ -840,7 +1063,10 @@
             try {
                 const res = await fetch('/api/doctors', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                    },
                     body: JSON.stringify({ name, specialty, patients, status })
                 });
                 const data = await res.json();
@@ -850,7 +1076,36 @@
             } catch (err) {
                 statusEl.textContent = 'ERROR';
                 statusEl.className = 'status-badge-api status-404';
-                outputEl.textContent = 'Gagal: ' + err.message;
+                outputEl.textContent = 'Gagal menghubungi server: ' + err.message;
+            }
+        }
+
+        async function executeCreateService() {
+            const name = document.getElementById('srv-name').value;
+            const description = document.getElementById('srv-desc').value;
+            const status = document.getElementById('srv-status').value;
+
+            const outputEl = document.getElementById('api-output');
+            const statusEl = document.getElementById('api-status-code');
+            outputEl.textContent = 'Mengirim POST /api/services via ServiceRequestDTO...';
+
+            try {
+                const res = await fetch('/api/services', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                    },
+                    body: JSON.stringify({ name, description, status })
+                });
+                const data = await res.json();
+                statusEl.textContent = 'HTTP ' + res.status;
+                statusEl.className = 'status-badge-api ' + (res.ok ? 'status-200' : 'status-404');
+                outputEl.textContent = JSON.stringify(data, null, 2);
+            } catch (err) {
+                statusEl.textContent = 'ERROR';
+                statusEl.className = 'status-badge-api status-404';
+                outputEl.textContent = 'Gagal menghubungi server: ' + err.message;
             }
         }
     </script>

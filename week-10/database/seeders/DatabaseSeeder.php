@@ -5,41 +5,17 @@ namespace Database\Seeders;
 use App\Models\Doctor;
 use App\Models\Service;
 use App\Models\Slide;
-use App\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // 1. Data Pengguna untuk Autentikasi JWT (Database Users)
-        User::truncate();
-
-        User::create([
-            'name' => 'Administrator Klinik',
-            'email' => 'admin@klinik.com',
-            'password' => Hash::make('password123'),
-            'role' => 'admin',
-        ]);
-
-        User::create([
-            'name' => 'Dr. Cevin',
-            'email' => 'dokter@klinik.com',
-            'password' => Hash::make('password123'),
-            'role' => 'doctor',
-        ]);
-
-        User::create([
-            'name' => 'Pasien Reguler',
-            'email' => 'pasien@klinik.com',
-            'password' => Hash::make('password123'),
-            'role' => 'user',
-        ]);
-
-        // 2. Data Slide Hero
         Slide::truncate();
+        Doctor::truncate();
+        Service::truncate();
 
+        // 1. Data Slide Hero
         Slide::create([
             'eyebrow' => 'Perawatan Personal',
             'title' => 'Kulit Sehat, Bersinar Alami',
@@ -73,9 +49,7 @@ class DatabaseSeeder extends Seeder
             'target' => '#services',
         ]);
 
-        // 3. Data Dokter
-        Doctor::truncate();
-
+        // 2. Data Dokter
         Doctor::create([
             'name' => 'Dr. Cevin',
             'specialty' => 'Spesialis Kulit',
@@ -108,9 +82,7 @@ class DatabaseSeeder extends Seeder
             'image' => '/assets/images/D2.jpg',
         ]);
 
-        // 4. Data Layanan
-        Service::truncate();
-
+        // 3. Data Layanan
         Service::create([
             'name' => 'Facial Treatment',
             'description' => 'Membersihkan pori-pori secara mendalam, melembapkan, dan merawat kulit wajah dengan tahapan yang disesuaikan oleh dokter ahli.',
