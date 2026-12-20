@@ -1,0 +1,75 @@
+export interface ApiResponse<T> {
+  success: boolean;
+  message: string;
+  code: number;
+  data: T;
+  errors?: Record<string, string[] | string> | null;
+}
+
+export interface Slide {
+  id: number;
+  eyebrow: string;
+  title: string;
+  description: string;
+  image: string;
+  image_alt: string | null;
+  badge: string | null;
+  action: string;
+  target: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export type DoctorStatus = 'available' | 'unavailable';
+
+export interface Doctor {
+  id: number;
+  name: string;
+  specialty: string;
+  patients: string;
+  status: DoctorStatus;
+  status_label: string;
+  badge_class: string;
+  image: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface DoctorPayload {
+  name: string;
+  specialty: string;
+  patients?: string;
+  status: DoctorStatus;
+  image?: string;
+}
+
+export type ServiceStatus = 'available' | 'limited' | 'unavailable';
+
+export interface Service {
+  id: number;
+  name: string;
+  description: string;
+  status: ServiceStatus;
+  status_label: string;
+  badge_class: string;
+  image: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ServicePayload {
+  name: string;
+  description: string;
+  status: ServiceStatus;
+  image?: string;
+}
+
+export interface Program {
+  id: number;
+  nama: string;
+  deskripsi: string | null;
+  image: string | null;
+  image_url: string | null;
+  created_at: string;
+  updated_at: string;
+}

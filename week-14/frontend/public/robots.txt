@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /kelola-dokter-dan-layanan
+Disallow: /manage
+
+Sitemap: https://klinik-kecantikan.id/sitemap.xml
