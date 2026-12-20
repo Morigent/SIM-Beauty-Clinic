@@ -30,8 +30,8 @@ class DatabaseSeeder extends Seeder
             'eyebrow' => 'Ditangani Tenaga Ahli',
             'title' => 'Rawat Diri dengan Percaya Diri',
             'description' => 'Konsultasikan tujuan perawatan Anda dan dapatkan rekomendasi terbaik dari dokter spesialis klinik.',
-            'image' => '/assets/section.jpg',
-            'image_alt' => 'Dokter klinik kecantikan',
+            'image' => '/assets/Dokter2.jpg',
+            'image_alt' => 'Dokter spesialis kulit Klinik Kecantikan Medis',
             'badge' => 'Dokter berpengalaman',
             'action' => 'Kenali Dokter',
             'target' => '#dokter',
@@ -48,7 +48,7 @@ class DatabaseSeeder extends Seeder
             'target' => '#layanan',
         ]);
 
-        // 3. Data Dokter
+        // 2. Data Dokter
         Doctor::truncate();
 
         Doctor::create([
@@ -83,7 +83,7 @@ class DatabaseSeeder extends Seeder
             'image' => '/assets/Dokter4.jpg',
         ]);
 
-        // 4. Data Layanan
+        // 3. Data Layanan
         Service::truncate();
 
         Service::create([
@@ -114,7 +114,7 @@ class DatabaseSeeder extends Seeder
             'image' => '/assets/section.jpg',
         ]);
 
-        // 5. Data Program
+        // 4. Data Program
         Program::truncate();
 
         Program::create([
