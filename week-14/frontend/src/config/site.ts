@@ -17,6 +17,8 @@ export const ROUTES = {
   home: '/',
   admin: '/admin',
   login: '/login',
+  register: '/register',
+  appointment: '/buat-janji',
 } as const;
 
 export const LEGACY_ROUTES = {
@@ -51,6 +53,20 @@ export const PAGE_SEO = {
     title: 'Login | Klinik Kecantikan Medis',
     description: 'Masuk ke akun pasien atau admin Klinik Kecantikan Medis.',
     path: ROUTES.login,
+    image: DEFAULT_OG_IMAGE,
+    robots: 'noindex, nofollow',
+  },
+  register: {
+    title: 'Daftar Akun | Klinik Kecantikan Medis',
+    description: 'Buat akun pasien Klinik Kecantikan Medis untuk membuat janji temu perawatan.',
+    path: ROUTES.register,
+    image: DEFAULT_OG_IMAGE,
+    robots: 'noindex, nofollow',
+  },
+  appointment: {
+    title: 'Buat Janji Temu | Klinik Kecantikan Medis',
+    description: 'Pilih dokter, layanan, dan jadwal janji temu di Klinik Kecantikan Medis.',
+    path: ROUTES.appointment,
     image: DEFAULT_OG_IMAGE,
     robots: 'noindex, nofollow',
   },

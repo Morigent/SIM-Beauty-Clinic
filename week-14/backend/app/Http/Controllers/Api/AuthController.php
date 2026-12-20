@@ -54,6 +54,55 @@ class AuthController extends Controller
         ]);
     }
 
+    public function register(Request $request): JsonResponse
+    {
+        $name = trim((string) $request->input('name'));
+        $email = trim((string) $request->input('email'));
+        $password = (string) $request->input('password');
+        $passwordConfirmation = (string) $request->input('password_confirmation');
+
+        $errors = [];
+        if ($name === '') {
+            $errors['name'][] = 'Nama wajib diisi.';
+        } elseif (mb_strlen($name) > 100) {
+            $errors['name'][] = 'Nama maksimal 100 karakter.';
+        }
+        if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $errors['email'][] = 'Email wajib diisi dengan format yang valid.';
+        } elseif (User::where('email', $email)->exists()) {
+            $errors['email'][] = 'Email sudah terdaftar.';
+        }
+        if (strlen($password) < 8) {
+            $errors['password'][] = 'Password minimal 8 karakter.';
+        }
+        if ($password !== $passwordConfirmation) {
+            $errors['password_confirmation'][] = 'Konfirmasi password tidak cocok.';
+        }
+        if ($errors !== []) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Validasi pendaftaran gagal.',
+                'code' => 422,
+                'data' => null,
+                'errors' => $errors,
+            ], 422);
+        }
+
+        $token = Str::random(64);
+        $user = User::create([
+            'name' => $name,
+            'email' => $email,
+            'password' => Hash::make($password),
+            'role' => 'user',
+            'api_token' => $token,
+        ]);
+
+        return ApiResponseDTO::success('Pendaftaran berhasil.', [
+            'token' => $token,
+            'user' => $this->userPayload($user),
+        ], 201);
+    }
+
     public function me(Request $request): JsonResponse
     {
         /** @var User $user */

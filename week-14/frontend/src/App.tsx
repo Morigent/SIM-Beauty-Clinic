@@ -10,8 +10,10 @@ import { useAuth } from './auth/AuthContext';
 import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
 import { LEGACY_ROUTES, ROUTES } from './config/site';
+import { AppointmentPage } from './pages/AppointmentPage';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
+import { RegisterPage } from './pages/RegisterPage';
 import type { UserRole } from './types/clinic';
 
 const AdminPage = lazy(() =>
@@ -55,7 +57,9 @@ function RequireRole({ role, children }: { role: UserRole; children: ReactNode }
     return <Navigate to={`${ROUTES.login}?next=${next}`} replace />;
   }
   if (user.role !== role) {
-    return <Navigate to={ROUTES.home} replace />;
+    return (
+      <Navigate to={user.role === 'admin' ? ROUTES.admin : ROUTES.home} replace />
+    );
   }
   return <>{children}</>;
 }
@@ -72,6 +76,15 @@ export function App() {
         <Routes>
           <Route path={ROUTES.home} element={<HomePage />} />
           <Route path={ROUTES.login} element={<LoginPage />} />
+          <Route path={ROUTES.register} element={<RegisterPage />} />
+          <Route
+            path={ROUTES.appointment}
+            element={
+              <RequireRole role="user">
+                <AppointmentPage />
+              </RequireRole>
+            }
+          />
           <Route
             path={ROUTES.admin}
             element={

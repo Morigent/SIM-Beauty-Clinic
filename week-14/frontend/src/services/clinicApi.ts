@@ -1,5 +1,8 @@
 import type {
   ApiResponse,
+  Appointment,
+  AppointmentPayload,
+  AppointmentStatus,
   AuthUser,
   Doctor,
   DoctorPayload,
@@ -134,8 +137,34 @@ export const clinicApi = {
       method: 'POST',
       body: JSON.stringify({ email, password }),
     }),
+  register: (name: string, email: string, password: string, passwordConfirmation: string) =>
+    requestJson<LoginResult>('/api/register', {
+      method: 'POST',
+      body: JSON.stringify({
+        name,
+        email,
+        password,
+        password_confirmation: passwordConfirmation,
+      }),
+    }),
   me: () => requestJson<AuthUser>('/api/me'),
   logout: () => requestJson<null>('/api/logout', { method: 'POST' }),
+
+  getAppointments: () => requestJson<Appointment[]>('/api/appointments'),
+  createAppointment: (payload: AppointmentPayload) =>
+    requestJson<Appointment>('/api/appointments', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  updateAppointmentStatus: (id: number, status: AppointmentStatus) =>
+    requestJson<Appointment>(`/api/appointments/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status }),
+    }),
+  deleteAppointment: (id: number) =>
+    requestJson<{ deleted_id: number }>(`/api/appointments/${id}`, {
+      method: 'DELETE',
+    }),
 
   getSlides: () => requestJson<Slide[]>('/api/slides'),
 

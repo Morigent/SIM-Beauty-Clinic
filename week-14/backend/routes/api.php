@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AppointmentController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\DoctorController;
 use App\Http\Controllers\Api\ProgramController as ApiProgramController;
@@ -8,10 +9,14 @@ use App\Http\Controllers\Api\SlideController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('login', [AuthController::class, 'login']);
+Route::post('register', [AuthController::class, 'register']);
 
 Route::middleware('auth.token')->group(function () {
     Route::get('me', [AuthController::class, 'me']);
     Route::post('logout', [AuthController::class, 'logout']);
+
+    Route::get('appointments', [AppointmentController::class, 'index']);
+    Route::post('appointments', [AppointmentController::class, 'store']);
 });
 
 // Public read endpoints
@@ -42,4 +47,8 @@ Route::middleware(['auth.token', 'admin'])->group(function () {
     Route::put('programs/{id}', [ApiProgramController::class, 'update']);
     Route::patch('programs/{id}', [ApiProgramController::class, 'update']);
     Route::delete('programs/{id}', [ApiProgramController::class, 'destroy']);
+
+    Route::put('appointments/{id}', [AppointmentController::class, 'updateStatus']);
+    Route::patch('appointments/{id}', [AppointmentController::class, 'updateStatus']);
+    Route::delete('appointments/{id}', [AppointmentController::class, 'destroy']);
 });

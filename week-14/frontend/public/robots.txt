@@ -1,6 +1,8 @@
 User-agent: *
 Allow: /
 Disallow: /login
+Disallow: /register
+Disallow: /buat-janji
 Disallow: /admin
 Disallow: /programs
 Disallow: /program-kecantikan

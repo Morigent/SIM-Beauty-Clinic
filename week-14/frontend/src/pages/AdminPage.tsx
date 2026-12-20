@@ -1,20 +1,29 @@
 import { useSearchParams } from 'react-router-dom';
+import { AppointmentsPanel } from '../components/AppointmentsPanel';
 import { ClinicPanel } from '../components/ClinicPanel';
 import { ProgramsPanel } from '../components/ProgramsPanel';
 import { PAGE_SEO } from '../config/site';
 import { useSeo } from '../seo/useSeo';
 
+type AdminTab = 'programs' | 'clinic' | 'appointments';
+
 export function AdminPage() {
   useSeo(PAGE_SEO.admin);
   const [searchParams, setSearchParams] = useSearchParams();
-  const activeTab = searchParams.get('tab') === 'program' ? 'programs' : 'clinic';
+  const tabParam = searchParams.get('tab');
+  const activeTab: AdminTab =
+    tabParam === 'program'
+      ? 'programs'
+      : tabParam === 'appointment'
+        ? 'appointments'
+        : 'clinic';
 
   return (
     <main id="konten-utama" className="page-container">
       <div className="page-head">
         <h1>Panel Admin Klinik</h1>
         <p className="page-sub">
-          Kelola program kecantikan, dokter, dan layanan Klinik Kecantikan Medis.
+          Kelola program kecantikan, dokter, layanan, dan janji temu Klinik Kecantikan Medis.
         </p>
       </div>
 
@@ -37,9 +46,20 @@ export function AdminPage() {
         >
           Dokter &amp; Layanan
         </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'appointments'}
+          className={`crud-tab ${activeTab === 'appointments' ? 'active' : ''}`}
+          onClick={() => setSearchParams({ tab: 'appointment' })}
+        >
+          Janji Temu
+        </button>
       </div>
 
-      {activeTab === 'programs' ? <ProgramsPanel /> : <ClinicPanel />}
+      {activeTab === 'programs' && <ProgramsPanel />}
+      {activeTab === 'clinic' && <ClinicPanel />}
+      {activeTab === 'appointments' && <AppointmentsPanel />}
     </main>
   );
 }

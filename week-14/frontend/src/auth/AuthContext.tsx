@@ -14,6 +14,12 @@ interface AuthContextValue {
   user: AuthUser | null;
   loading: boolean;
   login: (email: string, password: string) => Promise<AuthUser>;
+  register: (
+    name: string,
+    email: string,
+    password: string,
+    passwordConfirmation: string,
+  ) => Promise<AuthUser>;
   logout: () => Promise<void>;
 }
 
@@ -55,6 +61,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return result.user;
   }, []);
 
+  const register = useCallback(
+    async (name: string, email: string, password: string, passwordConfirmation: string) => {
+      const result = await clinicApi.register(name, email, password, passwordConfirmation);
+      setStoredAuthToken(result.token);
+      setUser(result.user);
+      return result.user;
+    },
+    [],
+  );
+
   const logout = useCallback(async () => {
     try {
       await clinicApi.logout();
@@ -67,8 +83,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ user, loading, login, logout }),
-    [user, loading, login, logout],
+    () => ({ user, loading, login, register, logout }),
+    [user, loading, login, register, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

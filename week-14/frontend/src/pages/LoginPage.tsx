@@ -1,22 +1,10 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
-import { PAGE_SEO, ROUTES, SECTION_IDS } from '../config/site';
+import { resolveAuthRedirect } from '../auth/redirect';
+import { PAGE_SEO, ROUTES } from '../config/site';
 import { useSeo } from '../seo/useSeo';
 import { ApiRequestError } from '../services/clinicApi';
-import type { AuthUser, UserRole } from '../types/clinic';
-
-function targetForRole(role: UserRole, next: string | null): string {
-  if (next === 'janji') {
-    return role === 'admin'
-      ? ROUTES.admin
-      : `${ROUTES.home}#${SECTION_IDS.layanan}`;
-  }
-  if (next && next.startsWith('/') && !next.startsWith('//')) {
-    return next;
-  }
-  return role === 'admin' ? ROUTES.admin : ROUTES.home;
-}
 
 export function LoginPage() {
   useSeo(PAGE_SEO.login);
@@ -32,7 +20,7 @@ export function LoginPage() {
 
   useEffect(() => {
     if (!loading && user) {
-      navigate(targetForRole(user.role, next), { replace: true });
+      navigate(resolveAuthRedirect(user.role, next), { replace: true });
     }
   }, [loading, user, next, navigate]);
 
@@ -41,8 +29,8 @@ export function LoginPage() {
     setSubmitting(true);
     setErrorMessages([]);
     try {
-      const loggedInUser: AuthUser = await login(email.trim(), password);
-      navigate(targetForRole(loggedInUser.role, next), { replace: true });
+      const loggedInUser = await login(email.trim(), password);
+      navigate(resolveAuthRedirect(loggedInUser.role, next), { replace: true });
     } catch (err) {
       if (err instanceof ApiRequestError) {
         setErrorMessages(err.allMessages);
@@ -61,6 +49,10 @@ export function LoginPage() {
       </main>
     );
   }
+
+  const registerUrl = next
+    ? `${ROUTES.register}?next=${encodeURIComponent(next)}`
+    : ROUTES.register;
 
   return (
     <main id="konten-utama" className="page-container">
@@ -122,6 +114,9 @@ export function LoginPage() {
           <p>User: pasien@klinik.com / password123</p>
         </div>
 
+        <p className="login-back">
+          Belum punya akun? <Link to={registerUrl}>Daftar sekarang</Link>
+        </p>
         <p className="login-back">
           <Link to={ROUTES.home}>Kembali ke beranda</Link>
         </p>

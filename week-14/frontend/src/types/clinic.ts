@@ -20,6 +20,33 @@ export interface LoginResult {
   user: AuthUser;
 }
 
+export type AppointmentStatus = 'pending' | 'confirmed' | 'cancelled';
+
+export interface Appointment {
+  id: number;
+  user_id: number;
+  user_name: string | null;
+  user_email: string | null;
+  doctor_id: number | null;
+  doctor_name: string | null;
+  service_id: number | null;
+  service_name: string | null;
+  appointment_date: string;
+  time_slot: string;
+  notes: string | null;
+  status: AppointmentStatus;
+  status_label: string;
+  created_at: string;
+}
+
+export interface AppointmentPayload {
+  doctor_id: number;
+  service_id: number;
+  appointment_date: string;
+  time_slot: string;
+  notes?: string;
+}
+
 export interface Slide {
   id: number;
   eyebrow: string;

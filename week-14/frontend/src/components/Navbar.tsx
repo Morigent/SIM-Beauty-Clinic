@@ -9,7 +9,7 @@ export function Navbar() {
   const appointmentUrl = user
     ? user.role === 'admin'
       ? ROUTES.admin
-      : `${ROUTES.home}#${SECTION_IDS.layanan}`
+      : ROUTES.appointment
     : `${ROUTES.login}?next=janji`;
 
   async function handleLogout() {
