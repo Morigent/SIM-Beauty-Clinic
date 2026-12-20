@@ -13,6 +13,7 @@ import type {
   Doctor,
   Treatment,
 } from "../../../utils/api/types";
+import { notifyBookingConfirmed } from "../../../lib/notificationService";
 import { exportAppointmentPdf } from "../../../utils/device";
 import { notify } from "../../../utils/notify";
 import { formatStartsAt, nextBookingDays } from "./bookingHelpers";
@@ -221,6 +222,13 @@ export function useBookingFlow(
     setLoaded({ userId: session.userId, appointment: next });
     setSlot(null);
     setWarning(null);
+    void notifyBookingConfirmed({
+      doctorName: doctor.name,
+      treatmentName: treatment.name,
+      doctorId: doctor.id,
+      treatmentId: treatment.id,
+      startsAt,
+    });
   };
 
   const handleCancelUpcoming = async () => {

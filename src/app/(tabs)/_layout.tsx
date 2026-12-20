@@ -70,6 +70,20 @@ export default function MobileTabsLayout() {
           ),
         }}
       />
+      <Tabs.Screen
+        name="notifications"
+        options={{
+          title: "Notifikasi",
+          headerTitle: "Pusat Notifikasi",
+          tabBarIcon: ({ color, size, focused }) => (
+            <MaterialDesignIcons
+              name={focused ? "bell" : "bell-outline"}
+              size={size}
+              color={color}
+            />
+          ),
+        }}
+      />
     </Tabs>
   );
 }
