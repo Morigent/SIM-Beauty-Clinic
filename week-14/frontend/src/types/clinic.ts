@@ -6,6 +6,20 @@ export interface ApiResponse<T> {
   errors?: Record<string, string[] | string> | null;
 }
 
+export type UserRole = 'user' | 'admin';
+
+export interface AuthUser {
+  id: number;
+  name: string;
+  email: string;
+  role: UserRole;
+}
+
+export interface LoginResult {
+  token: string;
+  user: AuthUser;
+}
+
 export interface Slide {
   id: number;
   eyebrow: string;

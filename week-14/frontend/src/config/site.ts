@@ -16,6 +16,7 @@ export const DEFAULT_OG_IMAGE = '/assets/og-image.jpg';
 export const ROUTES = {
   home: '/',
   admin: '/admin',
+  login: '/login',
 } as const;
 
 export const LEGACY_ROUTES = {
@@ -43,6 +44,13 @@ export const PAGE_SEO = {
     title: 'Panel Admin | Klinik Kecantikan Medis',
     description: 'Halaman pengelolaan program kecantikan, dokter, dan layanan klinik.',
     path: ROUTES.admin,
+    image: DEFAULT_OG_IMAGE,
+    robots: 'noindex, nofollow',
+  },
+  login: {
+    title: 'Login | Klinik Kecantikan Medis',
+    description: 'Masuk ke akun pasien atau admin Klinik Kecantikan Medis.',
+    path: ROUTES.login,
     image: DEFAULT_OG_IMAGE,
     robots: 'noindex, nofollow',
   },

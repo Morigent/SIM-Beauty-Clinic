@@ -6,13 +6,32 @@ use App\Models\Doctor;
 use App\Models\Program;
 use App\Models\Service;
 use App\Models\Slide;
+use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // 1. Data Slide Hero
+        // 1. Data Pengguna
+        User::truncate();
+
+        User::create([
+            'name' => 'Administrator Klinik',
+            'email' => 'admin@klinik.com',
+            'password' => Hash::make('password123'),
+            'role' => 'admin',
+        ]);
+
+        User::create([
+            'name' => 'Pasien Klinik',
+            'email' => 'pasien@klinik.com',
+            'password' => Hash::make('password123'),
+            'role' => 'user',
+        ]);
+
+        // 2. Data Slide Hero
         Slide::truncate();
 
         Slide::create([
@@ -48,7 +67,7 @@ class DatabaseSeeder extends Seeder
             'target' => '#layanan',
         ]);
 
-        // 2. Data Dokter
+        // 3. Data Dokter
         Doctor::truncate();
 
         Doctor::create([
@@ -83,7 +102,7 @@ class DatabaseSeeder extends Seeder
             'image' => '/assets/Dokter4.jpg',
         ]);
 
-        // 3. Data Layanan
+        // 4. Data Layanan
         Service::truncate();
 
         Service::create([
@@ -114,7 +133,7 @@ class DatabaseSeeder extends Seeder
             'image' => '/assets/section.jpg',
         ]);
 
-        // 4. Data Program
+        // 5. Data Program
         Program::truncate();
 
         Program::create([

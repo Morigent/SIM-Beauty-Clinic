@@ -1,7 +1,9 @@
 import type {
   ApiResponse,
+  AuthUser,
   Doctor,
   DoctorPayload,
+  LoginResult,
   Program,
   Service,
   ServicePayload,
@@ -13,6 +15,8 @@ const configuredBase = import.meta.env.VITE_API_BASE_URL?.trim();
 const API_BASE_URL = (
   configuredBase && configuredBase.length > 0 ? configuredBase : DEFAULT_API_BASE_URL
 ).replace(/\/$/, '');
+
+const AUTH_TOKEN_KEY = 'clinic_auth_token';
 
 export type ValidationErrors = Record<string, string[]>;
 
@@ -48,6 +52,26 @@ function normalizeErrors(raw?: Record<string, string[] | string> | null): Valida
   return result;
 }
 
+export function getStoredAuthToken(): string | null {
+  try {
+    return window.localStorage.getItem(AUTH_TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function setStoredAuthToken(token: string | null): void {
+  try {
+    if (token) {
+      window.localStorage.setItem(AUTH_TOKEN_KEY, token);
+    } else {
+      window.localStorage.removeItem(AUTH_TOKEN_KEY);
+    }
+  } catch {
+    // Storage can be unavailable in private/restricted browsing modes.
+  }
+}
+
 export function buildApiUrl(path: string): string {
   const normalized = path.startsWith('/') ? path : `/${path}`;
   return `${API_BASE_URL}${normalized}`;
@@ -81,11 +105,13 @@ async function parseJsonSafe<T>(res: Response): Promise<T | null> {
 }
 
 async function requestJson<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const token = getStoredAuthToken();
   const res = await fetch(buildApiUrl(path), {
     ...init,
     headers: {
       Accept: 'application/json',
       ...(init.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...init.headers,
     },
   });
@@ -103,6 +129,14 @@ async function requestJson<T>(path: string, init: RequestInit = {}): Promise<T> 
 }
 
 export const clinicApi = {
+  login: (email: string, password: string) =>
+    requestJson<LoginResult>('/api/login', {
+      method: 'POST',
+      body: JSON.stringify({ email, password }),
+    }),
+  me: () => requestJson<AuthUser>('/api/me'),
+  logout: () => requestJson<null>('/api/logout', { method: 'POST' }),
+
   getSlides: () => requestJson<Slide[]>('/api/slides'),
 
   getDoctors: () => requestJson<Doctor[]>('/api/doctors'),

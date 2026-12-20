@@ -1,8 +1,21 @@
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { useAuth } from '../auth/AuthContext';
 import { ROUTES, SECTION_IDS } from '../config/site';
 
 export function Navbar() {
-  const layananUrl = `${ROUTES.home}#${SECTION_IDS.layanan}`;
+  const { user, loading, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const appointmentUrl = user
+    ? user.role === 'admin'
+      ? ROUTES.admin
+      : `${ROUTES.home}#${SECTION_IDS.layanan}`
+    : `${ROUTES.login}?next=janji`;
+
+  async function handleLogout() {
+    await logout();
+    navigate(ROUTES.home);
+  }
 
   return (
     <header className="site-header">
@@ -36,9 +49,31 @@ export function Navbar() {
       </nav>
 
       <div className="header-actions">
-        <Link className="btn-janji" to={layananUrl}>
-          Buat Janji
-        </Link>
+        {!loading && user && (
+          <span className="user-greeting">
+            Halo, {user.name}
+            <span className="user-role">{user.role === 'admin' ? 'Admin' : 'Pasien'}</span>
+          </span>
+        )}
+        {!loading && !user && (
+          <Link className="login-link" to={ROUTES.login}>
+            Masuk
+          </Link>
+        )}
+        {user?.role === 'admin' ? (
+          <Link className="btn-janji" to={ROUTES.admin}>
+            Panel Admin
+          </Link>
+        ) : (
+          <Link className="btn-janji" to={appointmentUrl}>
+            Buat Janji
+          </Link>
+        )}
+        {!loading && user && (
+          <button type="button" className="btn-logout" onClick={handleLogout}>
+            Keluar
+          </button>
+        )}
       </div>
     </header>
   );

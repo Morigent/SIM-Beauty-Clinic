@@ -1,9 +1,18 @@
-import { lazy, Suspense, useEffect } from 'react';
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { lazy, Suspense, useEffect, type ReactNode } from 'react';
+import {
+  BrowserRouter,
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+} from 'react-router-dom';
+import { useAuth } from './auth/AuthContext';
 import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
 import { LEGACY_ROUTES, ROUTES } from './config/site';
 import { HomePage } from './pages/HomePage';
+import { LoginPage } from './pages/LoginPage';
+import type { UserRole } from './types/clinic';
 
 const AdminPage = lazy(() =>
   import('./pages/AdminPage').then((module) => ({ default: module.AdminPage })),
@@ -34,6 +43,23 @@ function PageLoader() {
   );
 }
 
+function RequireRole({ role, children }: { role: UserRole; children: ReactNode }) {
+  const { user, loading } = useAuth();
+  const location = useLocation();
+
+  if (loading) {
+    return <PageLoader />;
+  }
+  if (!user) {
+    const next = encodeURIComponent(`${location.pathname}${location.search}`);
+    return <Navigate to={`${ROUTES.login}?next=${next}`} replace />;
+  }
+  if (user.role !== role) {
+    return <Navigate to={ROUTES.home} replace />;
+  }
+  return <>{children}</>;
+}
+
 export function App() {
   return (
     <BrowserRouter>
@@ -45,7 +71,15 @@ export function App() {
       <Suspense fallback={<PageLoader />}>
         <Routes>
           <Route path={ROUTES.home} element={<HomePage />} />
-          <Route path={ROUTES.admin} element={<AdminPage />} />
+          <Route path={ROUTES.login} element={<LoginPage />} />
+          <Route
+            path={ROUTES.admin}
+            element={
+              <RequireRole role="admin">
+                <AdminPage />
+              </RequireRole>
+            }
+          />
           <Route
             path={LEGACY_ROUTES.programs}
             element={<Navigate to={`${ROUTES.admin}?tab=program`} replace />}
