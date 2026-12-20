@@ -1,12 +1,11 @@
 import { Platform, StyleSheet } from "react-native";
-import {
-  colors,
-  fonts,
-  fontSize,
-  hardShadowCard,
-  radius,
-  spacing,
-} from "../../tokens";
+import { colors, fonts, fontSize, radius, spacing } from "../../tokens";
+
+const MONO_FONT = Platform.select({
+  ios: "Menlo",
+  android: "monospace",
+  default: "monospace",
+});
 
 export const notificationStyles = StyleSheet.create({
   screen: {
@@ -15,21 +14,20 @@ export const notificationStyles = StyleSheet.create({
   },
   content: {
     padding: spacing.lg,
-    gap: spacing.lg,
+    gap: spacing.xl,
     width: "100%",
-    maxWidth: 820,
+    maxWidth: 560,
     alignSelf: "center",
   },
   heroHeader: {
-    gap: spacing.xs,
-    paddingBottom: spacing.xs,
+    gap: 2,
   },
   eyebrow: {
     fontFamily: fonts.bodyMedium,
-    fontSize: fontSize.caption,
+    fontSize: 10,
     color: colors.tanDark,
     textTransform: "uppercase",
-    letterSpacing: 1,
+    letterSpacing: 1.1,
   },
   pageTitle: {
     fontFamily: fonts.heading,
@@ -41,32 +39,55 @@ export const notificationStyles = StyleSheet.create({
     fontSize: fontSize.small,
     color: colors.body,
     lineHeight: 20,
+    marginTop: 2,
+  },
+  sectionWrap: {
+    gap: spacing.sm + 2,
+  },
+  sectionHeaderRow: {
+    flexDirection: "row",
+    alignItems: "flex-end",
+    justifyContent: "space-between",
+    gap: spacing.sm,
+  },
+  sectionTitle: {
+    fontFamily: fonts.heading,
+    fontSize: 22,
+    color: colors.inkSoft,
   },
   card: {
-    ...hardShadowCard,
+    borderRadius: 24,
+    backgroundColor: colors.white,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: "#D8CEC4",
     padding: spacing.lg,
     gap: spacing.md,
   },
-  cardHeaderRow: {
+  cardTopRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     gap: spacing.sm,
     flexWrap: "wrap",
   },
-  cardTitleRow: {
+  studioTag: {
     flexDirection: "row",
     alignItems: "center",
-    gap: spacing.sm,
-    flexShrink: 1,
+    gap: 6,
   },
-  cardTitle: {
-    fontFamily: fonts.heading,
-    fontSize: fontSize.h3,
-    color: colors.inkSoft,
+  studioDot: {
+    width: 7,
+    height: 7,
+    borderRadius: radius.pill,
+    backgroundColor: colors.tanDark,
+  },
+  studioLabel: {
+    fontFamily: fonts.bodyMedium,
+    fontSize: 11,
+    color: colors.tanDark,
   },
   badge: {
-    paddingVertical: spacing.xs,
+    paddingVertical: 5,
     paddingHorizontal: spacing.md,
     borderRadius: radius.pill,
   },
@@ -84,48 +105,57 @@ export const notificationStyles = StyleSheet.create({
     fontSize: fontSize.caption,
     color: colors.inkSoft,
   },
-  metaGrid: {
-    gap: spacing.xs,
+  metaList: {
     backgroundColor: colors.cream,
     padding: spacing.md,
-    borderRadius: radius.md,
+    borderRadius: 16,
+    gap: spacing.xs + 2,
   },
-  metaText: {
+  metaRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    gap: spacing.sm,
+  },
+  metaLabel: {
     fontFamily: fonts.body,
     fontSize: fontSize.caption,
     color: colors.body,
   },
-  metaStrong: {
+  metaValue: {
     fontFamily: fonts.bodyMedium,
+    fontSize: fontSize.caption,
     color: colors.inkSoft,
   },
   tokenBox: {
     backgroundColor: colors.creamDeep,
-    borderWidth: 1,
-    borderColor: "#D8CEC4",
-    borderRadius: radius.md,
+    borderRadius: 14,
     padding: spacing.md,
     gap: spacing.xs,
   },
   tokenLabel: {
     fontFamily: fonts.bodyMedium,
-    fontSize: fontSize.caption,
-    color: colors.muted,
+    fontSize: 10,
+    color: colors.tanDark,
     textTransform: "uppercase",
-    letterSpacing: 0.6,
+    letterSpacing: 0.9,
   },
   tokenValue: {
-    fontFamily: Platform.select({ ios: "Menlo", android: "monospace", default: "monospace" }),
+    fontFamily: MONO_FONT,
     fontSize: fontSize.caption,
     color: colors.inkSoft,
     lineHeight: 18,
   },
-  noticeBox: {
-    backgroundColor: colors.blushSoft,
-    borderRadius: radius.md,
+  bannerBox: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: spacing.sm,
+    backgroundColor: colors.creamDeep,
+    borderRadius: 14,
     padding: spacing.md,
   },
-  noticeText: {
+  bannerText: {
+    flex: 1,
     fontFamily: fonts.body,
     fontSize: fontSize.small,
     color: colors.inkSoft,
@@ -137,12 +167,13 @@ export const notificationStyles = StyleSheet.create({
     gap: spacing.sm,
   },
   primaryBtn: {
+    flexGrow: 1,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: spacing.xs,
+    gap: spacing.xs + 2,
     backgroundColor: colors.tan,
-    paddingVertical: spacing.sm + 2,
+    paddingVertical: 13,
     paddingHorizontal: spacing.lg,
     borderRadius: radius.pill,
   },
@@ -161,8 +192,8 @@ export const notificationStyles = StyleSheet.create({
     gap: spacing.xs,
     backgroundColor: colors.cream,
     borderWidth: 1,
-    borderColor: colors.ink,
-    paddingVertical: spacing.sm + 1,
+    borderColor: "#D8CEC4",
+    paddingVertical: 11,
     paddingHorizontal: spacing.lg,
     borderRadius: radius.pill,
   },
@@ -171,31 +202,30 @@ export const notificationStyles = StyleSheet.create({
     fontSize: fontSize.small,
     color: colors.inkSoft,
   },
-  dangerBtn: {
+  cancelPillBtn: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: spacing.xs,
-    backgroundColor: "#FDF1EE",
-    borderWidth: 1,
-    borderColor: "#C87A6A",
-    paddingVertical: spacing.sm + 1,
-    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.xs + 3,
+    paddingHorizontal: spacing.md,
     borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: "#E0D6CC",
+    backgroundColor: colors.white,
   },
-  dangerBtnText: {
+  cancelPillText: {
     fontFamily: fonts.bodyMedium,
-    fontSize: fontSize.small,
-    color: "#8E3B2E",
+    fontSize: fontSize.caption,
+    color: "#9B3543",
   },
-  sectionDivider: {
-    height: 1,
-    backgroundColor: colors.creamDeep,
-    marginVertical: spacing.xs,
+  divider: {
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: "#E6DDD4",
   },
   subHeading: {
     fontFamily: fonts.bodyMedium,
-    fontSize: fontSize.base,
+    fontSize: fontSize.body,
     color: colors.inkSoft,
   },
   helperText: {
@@ -211,7 +241,7 @@ export const notificationStyles = StyleSheet.create({
   },
   inputGroup: {
     flex: 1,
-    minWidth: 96,
+    minWidth: 100,
     gap: spacing.xs,
   },
   inputLabel: {
@@ -221,10 +251,10 @@ export const notificationStyles = StyleSheet.create({
   },
   input: {
     borderWidth: 1,
-    borderColor: "#CFC4B9",
-    borderRadius: radius.md,
+    borderColor: "#D8CEC4",
+    borderRadius: 14,
     backgroundColor: colors.cream,
-    paddingVertical: spacing.sm,
+    paddingVertical: spacing.sm + 2,
     paddingHorizontal: spacing.md,
     fontFamily: fonts.body,
     fontSize: fontSize.body,
@@ -233,40 +263,38 @@ export const notificationStyles = StyleSheet.create({
   chipRow: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: spacing.xs,
+    gap: spacing.xs + 2,
   },
   chip: {
-    paddingVertical: spacing.xs + 2,
+    paddingVertical: spacing.xs + 3,
     paddingHorizontal: spacing.md,
     borderRadius: radius.pill,
     borderWidth: 1,
-    borderColor: "#D8CEC4",
+    borderColor: "#E0D6CC",
     backgroundColor: colors.cream,
   },
   chipActive: {
-    backgroundColor: colors.ink,
-    borderColor: colors.ink,
+    backgroundColor: colors.blushSoft,
+    borderColor: colors.tanDark,
   },
   chipText: {
     fontFamily: fonts.bodyMedium,
     fontSize: fontSize.caption,
-    color: colors.inkSoft,
+    color: colors.body,
   },
   chipTextActive: {
-    color: colors.white,
+    color: colors.inkSoft,
   },
   queueItem: {
     backgroundColor: colors.cream,
-    borderWidth: 1,
-    borderColor: "#DED3C8",
-    borderRadius: radius.md,
+    borderRadius: 16,
     padding: spacing.md,
     gap: spacing.xs,
   },
   queueHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
-    alignItems: "flex-start",
+    alignItems: "center",
     gap: spacing.sm,
   },
   queueTitle: {
@@ -275,21 +303,25 @@ export const notificationStyles = StyleSheet.create({
     color: colors.inkSoft,
     flex: 1,
   },
-  queueId: {
-    fontFamily: Platform.select({ ios: "Menlo", android: "monospace", default: "monospace" }),
+  queueMeta: {
+    fontFamily: MONO_FONT,
     fontSize: 11,
     color: colors.muted,
   },
-  codeBlock: {
-    backgroundColor: "#2B2B27",
-    borderRadius: radius.md,
+  payloadBox: {
+    backgroundColor: colors.creamDeep,
+    borderRadius: 12,
     padding: spacing.md,
-    gap: spacing.xs,
   },
-  codeText: {
-    fontFamily: Platform.select({ ios: "Menlo", android: "monospace", default: "monospace" }),
+  payloadText: {
+    fontFamily: MONO_FONT,
     fontSize: 11,
-    color: "#F6F1EB",
-    lineHeight: 17,
+    color: colors.inkSoft,
+    lineHeight: 16,
+  },
+  linkText: {
+    fontFamily: fonts.bodyMedium,
+    fontSize: fontSize.caption,
+    color: colors.tanDark,
   },
 });

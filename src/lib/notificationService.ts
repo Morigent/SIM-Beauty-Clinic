@@ -444,7 +444,7 @@ export async function scheduleTimedReminder(options: {
       sound: true,
       data: options.data ?? {
         screen: "/doctor",
-        id: "dr-ava-chen",
+        id: "ava",
         category: "reminder",
       },
     },
@@ -589,8 +589,8 @@ export function buildPushTestExamples(token: string | null): PushTestExample[] {
         body: "Konsultasi estetika tersedia besok pukul 10:00 WIB.",
         data: {
           screen: "/doctor",
-          id: "dr-ava-chen",
-          doctorId: "dr-ava-chen",
+          id: "ava",
+          doctorId: "ava",
           category: "reminder",
         },
       },

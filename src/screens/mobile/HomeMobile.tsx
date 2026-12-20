@@ -69,27 +69,33 @@ export default function HomeMobile() {
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([
+    Promise.allSettled([
       loadCatalog(),
       loadLandingContent(),
       loadPrimaryClinic(),
       loadQuotes(),
     ])
-      .then(([catalog, content, primaryClinic, loadedQuotes]) => {
+      .then(([catalogRes, contentRes, clinicRes, quotesRes]) => {
         if (cancelled) return;
-        setTreatments(catalog.treatments);
-        setDoctors(catalog.doctors);
-        setTestimonials(content.testimonials);
-        setClinic(primaryClinic);
-        setQuotes(loadedQuotes);
-      })
-      .catch((err: unknown) => {
-        if (cancelled) return;
-        setError(
-          err instanceof Error
-            ? err.message
-            : "Unable to load clinic data from Supabase.",
-        );
+        if (catalogRes.status === "fulfilled") {
+          setTreatments(catalogRes.value.treatments);
+          setDoctors(catalogRes.value.doctors);
+        } else {
+          setError(
+            catalogRes.reason instanceof Error
+              ? catalogRes.reason.message
+              : "Unable to load clinic data from Supabase.",
+          );
+        }
+        if (contentRes.status === "fulfilled") {
+          setTestimonials(contentRes.value.testimonials);
+        }
+        if (clinicRes.status === "fulfilled") {
+          setClinic(clinicRes.value);
+        }
+        if (quotesRes.status === "fulfilled") {
+          setQuotes(quotesRes.value);
+        }
       })
       .finally(() => {
         if (!cancelled) setLoading(false);

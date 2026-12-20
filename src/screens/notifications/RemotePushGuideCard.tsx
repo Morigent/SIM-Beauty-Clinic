@@ -1,5 +1,6 @@
 import MaterialDesignIcons from "@react-native-vector-icons/material-design-icons";
 import * as Clipboard from "expo-clipboard";
+import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import {
   buildPushTestExamples,
@@ -18,88 +19,106 @@ export function RemotePushGuideCard({
   token,
   eventLogs,
 }: RemotePushGuideCardProps) {
+  const [expanded, setExpanded] = useState(false);
   const examples = buildPushTestExamples(token);
 
   const handleCopyPayload = async (payloadJson: string) => {
     await Clipboard.setStringAsync(payloadJson);
-    notify("Payload JSON siap uji berhasil disalin.");
+    notify("Remote push JSON payload copied.");
   };
 
   return (
-    <View style={s.card}>
-      <View style={s.cardTitleRow}>
-        <MaterialDesignIcons name="cloud-upload-outline" size={22} color={colors.tanDark} />
-        <Text style={s.cardTitle}>Remote Push & Perutean Siklus Hidup</Text>
+    <View style={s.sectionWrap}>
+      <View style={s.sectionHeaderRow}>
+        <View>
+          <Text style={s.eyebrow}>Diagnostics</Text>
+          <Text style={s.sectionTitle}>Remote Push Tools</Text>
+        </View>
+        <Pressable
+          style={s.secondaryBtn}
+          onPress={() => setExpanded((prev) => !prev)}
+        >
+          <MaterialDesignIcons
+            name={expanded ? "chevron-up" : "chevron-down"}
+            size={16}
+            color={colors.inkSoft}
+          />
+          <Text style={s.secondaryBtnText}>
+            {expanded ? "Hide" : "Show Payloads"}
+          </Text>
+        </Pressable>
       </View>
 
-      <Text style={s.helperText}>
-        Salin payload JSON di bawah ke{" "}
-        <Text style={s.metaStrong}>Expo Push Tool (https://expo.dev/notifications)</Text>{" "}
-        atau kirim via HTTP POST ke{" "}
-        <Text style={s.metaStrong}>https://exp.host/--/api/v2/push/send</Text>.
-      </Text>
+      {expanded ? (
+        <View style={s.card}>
+          <Text style={s.helperText}>
+            Test remote delivery via Expo Push Tool (expo.dev/notifications) or
+            HTTP POST to exp.host/--/api/v2/push/send.
+          </Text>
 
-      {examples.map((ex) => {
-        const formatted = JSON.stringify(ex.payload, null, 2);
-        return (
-          <View key={ex.label} style={s.queueItem}>
-            <View style={s.queueHeader}>
-              <Text style={s.queueTitle}>{ex.label}</Text>
-              <Pressable
-                style={s.secondaryBtn}
-                onPress={() => void handleCopyPayload(formatted)}
-              >
-                <MaterialDesignIcons
-                  name="content-copy"
-                  size={14}
-                  color={colors.inkSoft}
-                />
-                <Text style={s.secondaryBtnText}>Salin JSON</Text>
-              </Pressable>
-            </View>
-            <Text style={s.metaText}>{ex.description}</Text>
-            <View style={s.codeBlock}>
-              <Text selectable style={s.codeText}>
-                {formatted}
-              </Text>
-            </View>
-          </View>
-        );
-      })}
+          {examples.map((ex) => {
+            const formatted = JSON.stringify(ex.payload, null, 2);
+            return (
+              <View key={ex.label} style={s.queueItem}>
+                <View style={s.queueHeader}>
+                  <Text style={s.queueTitle}>{ex.label}</Text>
+                  <Pressable
+                    style={s.cancelPillBtn}
+                    onPress={() => void handleCopyPayload(formatted)}
+                  >
+                    <MaterialDesignIcons
+                      name="content-copy"
+                      size={13}
+                      color={colors.inkSoft}
+                    />
+                    <Text style={s.linkText}>Copy JSON</Text>
+                  </Pressable>
+                </View>
+                <Text style={s.metaLabel}>{ex.description}</Text>
+                <View style={s.payloadBox}>
+                  <Text selectable style={s.payloadText}>
+                    {formatted}
+                  </Text>
+                </View>
+              </View>
+            );
+          })}
 
-      <View style={s.sectionDivider} />
+          <View style={s.divider} />
 
-      <Text style={s.subHeading}>Log Listener Aktif (`_layout.tsx`)</Text>
-      {eventLogs.length === 0 ? (
-        <Text style={s.helperText}>
-          Belum ada event notifikasi masuk sesi ini (foreground, background tap, atau
-          cold-start).
-        </Text>
-      ) : (
-        eventLogs.map((log) => (
-          <View key={log.id} style={s.queueItem}>
-            <Text style={s.queueTitle}>
-              [{log.lifecycle}] {log.title} → {log.targetRoute}
+          <Text style={s.subHeading}>Lifecycle Event Log</Text>
+          {eventLogs.length === 0 ? (
+            <Text style={s.helperText}>
+              No notification events recorded in this session yet.
             </Text>
-            <Text style={s.metaText}>{log.body}</Text>
-            <Text style={s.queueId}>
-              {log.receivedAt} · data: {JSON.stringify(log.data)}
+          ) : (
+            eventLogs.map((log) => (
+              <View key={log.id} style={s.queueItem}>
+                <Text style={s.queueTitle}>
+                  [{log.lifecycle}] {log.title} → {log.targetRoute}
+                </Text>
+                <Text style={s.metaLabel}>{log.body}</Text>
+                <Text style={s.queueMeta}>
+                  {log.receivedAt} · {JSON.stringify(log.data)}
+                </Text>
+              </View>
+            ))
+          )}
+
+          <View style={s.bannerBox}>
+            <MaterialDesignIcons
+              name="firebase"
+              size={16}
+              color={colors.tanDark}
+            />
+            <Text style={s.bannerText}>
+              Android remote push (SDK 53+) uses a Development/Preview build with
+              Firebase FCM v1 credentials configured in EAS. Local & scheduled
+              reminders also work in Expo Go (npx expo start --go).
             </Text>
           </View>
-        ))
-      )}
-
-      <View style={s.noticeBox}>
-        <Text style={s.noticeText}>
-          <Text style={s.metaStrong}>Catatan Demo (Expo Go SDK 58 & FCM HTTP v1):{"\n"}</Text>
-          • Jalankan aplikasi via Expo Go dengan `npx expo start --go` untuk menguji
-          UI & notifikasi lokal/terjadwal.{"\n"}
-          • Sejak Expo SDK 53+, remote push Android tidak didukung di Expo Go; untuk
-          remote push Android pakai Development Build (`npx expo run:android` / EAS
-          `--profile development`) dan unggah Service Account Key Firebase Cloud
-          Messaging (FCM HTTP v1) lewat `npx eas-cli@latest credentials`.
-        </Text>
-      </View>
+        </View>
+      ) : null}
     </View>
   );
 }

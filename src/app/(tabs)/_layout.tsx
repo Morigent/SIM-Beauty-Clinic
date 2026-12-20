@@ -73,8 +73,8 @@ export default function MobileTabsLayout() {
       <Tabs.Screen
         name="notifications"
         options={{
-          title: "Notifikasi",
-          headerTitle: "Pusat Notifikasi",
+          title: "Alerts",
+          headerTitle: "Notifications",
           tabBarIcon: ({ color, size, focused }) => (
             <MaterialDesignIcons
               name={focused ? "bell" : "bell-outline"}

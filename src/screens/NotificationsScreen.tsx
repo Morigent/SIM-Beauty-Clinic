@@ -93,18 +93,18 @@ export default function NotificationsScreen() {
   const handleTriggerInstant = async (targetScreen: string) => {
     try {
       const id = await triggerInstantNotification({
-        title: "Notifikasi Instan — LuxeDerm ✨",
-        body: `Ketuk banner ini untuk membuka rute ${targetScreen}`,
+        title: "LuxeDerm Appointment Reminder ✨",
+        body: `Tap this alert to open ${targetScreen} directly.`,
         data: {
           screen: targetScreen,
-          id: targetScreen === "/doctor" ? "dr-ava-chen" : "hydrafacial",
+          id: targetScreen === "/doctor" ? "ava" : "hydrafacial",
           category: "booking",
         },
       });
       setLastScheduledId(id);
       await refreshQueue();
     } catch (err) {
-      notify(err instanceof Error ? err.message : "Gagal memicu notifikasi.");
+      notify(err instanceof Error ? err.message : "Unable to trigger alert.");
     }
   };
 
@@ -114,10 +114,10 @@ export default function NotificationsScreen() {
       setLastScheduledId(id);
       await refreshQueue();
       notify(
-        `Pengingat harian dijadwalkan untuk pukul ${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")} (ID: ${id}).`,
+        `Daily reminder scheduled for ${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}.`,
       );
     } catch (err) {
-      notify(err instanceof Error ? err.message : "Gagal menjadwalkan harian.");
+      notify(err instanceof Error ? err.message : "Failed to schedule daily alert.");
     }
   };
 
@@ -127,10 +127,10 @@ export default function NotificationsScreen() {
       setLastScheduledId(id);
       await refreshQueue();
       notify(
-        `Notifikasi dijadwalkan tiap ${seconds} detik${repeats ? " (berulang)" : ""} (ID: ${id}).`,
+        `Reminder scheduled for ${seconds}s${repeats ? " (repeating)" : ""}.`,
       );
     } catch (err) {
-      notify(err instanceof Error ? err.message : "Gagal menjadwalkan timer.");
+      notify(err instanceof Error ? err.message : "Failed to schedule timer.");
     }
   };
 
@@ -140,14 +140,14 @@ export default function NotificationsScreen() {
       setLastScheduledId(null);
     }
     await refreshQueue();
-    notify(`Notifikasi ${notificationId} dibatalkan tanpa menghapus antrean lain.`);
+    notify(`Cancelled scheduled reminder ${notificationId}.`);
   };
 
   const handleClearAll = async () => {
     await clearAllNotificationsAsync();
     setLastScheduledId(null);
     await refreshQueue();
-    notify("Seluruh jadwal dan tray notifikasi dibersihkan.");
+    notify("All scheduled notifications cleared.");
   };
 
   return (
@@ -159,20 +159,13 @@ export default function NotificationsScreen() {
       ]}
     >
       <View style={s.heroHeader}>
-        <Text style={s.eyebrow}>Modul 6 · LuxeDerm Push Notifications</Text>
-        <Text style={s.pageTitle}>Pusat Notifikasi</Text>
+        <Text style={s.eyebrow}>Care & Reminders</Text>
+        <Text style={s.pageTitle}>Notifications</Text>
         <Text style={s.pageSubtitle}>
-          Kelola pengingat reservasi treatment, daftar Expo Push Token perangkat, dan
-          uji perutean notifikasi deep-link di aplikasi LuxeDerm Clinic.
+          Manage treatment reminders, skincare alerts, and push notifications for
+          your device.
         </Text>
       </View>
-
-      <PushTokenCard
-        registration={registration}
-        registering={registering}
-        syncStatus={syncStatus}
-        onRegister={handleRegisterPush}
-      />
 
       <LocalSchedulerCard
         scheduledList={scheduledList}
@@ -183,6 +176,13 @@ export default function NotificationsScreen() {
         onCancelById={handleCancelById}
         onClearAll={handleClearAll}
         onRefreshQueue={refreshQueue}
+      />
+
+      <PushTokenCard
+        registration={registration}
+        registering={registering}
+        syncStatus={syncStatus}
+        onRegister={handleRegisterPush}
       />
 
       <RemotePushGuideCard

@@ -66,7 +66,9 @@
           "color": "#C4A67E",
           "defaultChannel": "default"
         }
-      ]
+      ],
+      "expo-sqlite",
+      "expo-status-bar"
     ],
     "experiments": {
       "typedRoutes": true,

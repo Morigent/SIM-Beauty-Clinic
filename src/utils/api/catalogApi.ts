@@ -90,6 +90,75 @@ function mapClinicRow(row: ClinicRow): Clinic {
   };
 }
 
+type DirectDoctorProfileRow = {
+  slug: string;
+  specialty: string;
+  bio: string | null;
+  avatar_path: string | null;
+  profiles?: { full_name?: string | null } | { full_name?: string | null }[] | null;
+  doctor_treatments?: {
+    treatments?: { slug?: string | null; is_active?: boolean | null } | null;
+  }[] | null;
+};
+
+function formatDoctorNameFromSlug(slug: string): string {
+  const clean = slug.replace(/^dr[-_]/i, "").replace(/[-_]+/g, " ").trim();
+  const titled = clean.replace(/\b\w/g, (ch) => ch.toUpperCase());
+  return titled ? `Dr. ${titled}` : "LuxeDerm Specialist";
+}
+
+function isMissingSchemaObjectError(err: { code?: string; message?: string } | null): boolean {
+  if (!err) return false;
+  return (
+    err.code === "PGRST202" ||
+    err.code === "PGRST205" ||
+    /schema cache|could not find the (function|table)/i.test(err.message ?? "")
+  );
+}
+
+async function loadDoctorsFromTablesFallback(): Promise<DoctorCatalogRow[]> {
+  const { data, error } = await supabase
+    .from("doctor_profiles")
+    .select(
+      "slug, specialty, bio, avatar_path, profiles(full_name), doctor_treatments(treatments(slug, is_active))",
+    )
+    .eq("is_active", true)
+    .order("slug")
+    .returns<DirectDoctorProfileRow[]>();
+
+  if (error) {
+    if (isMissingSchemaObjectError(error)) {
+      throw new Error(
+        "Database Supabase belum dimigrasi (tabel/fungsi public.list_doctors belum tersedia). Jalankan supabase/migrations/0001–0005 dan seed.sql di Supabase.",
+      );
+    }
+    throw new Error(error.message);
+  }
+
+  return (data ?? []).map((row) => {
+    const profileObj = Array.isArray(row.profiles)
+      ? row.profiles[0]
+      : row.profiles;
+    const fullName =
+      profileObj?.full_name?.trim() || formatDoctorNameFromSlug(row.slug);
+    const treatmentSlugs = (row.doctor_treatments ?? [])
+      .map((dt) => dt.treatments)
+      .filter((t): t is { slug: string; is_active?: boolean | null } =>
+        Boolean(t?.slug && t.is_active !== false),
+      )
+      .map((t) => t.slug);
+
+    return {
+      slug: row.slug,
+      full_name: fullName,
+      specialty: row.specialty,
+      bio: row.bio,
+      avatar_path: row.avatar_path,
+      treatment_slugs: treatmentSlugs,
+    };
+  });
+}
+
 /** Loads active doctors and treatments strictly from Supabase. */
 export async function loadCatalog(): Promise<{
   doctors: Doctor[];
@@ -105,10 +174,26 @@ export async function loadCatalog(): Promise<{
       .returns<TreatmentCatalogRow[]>(),
   ]);
 
-  if (doctorsRes.error) throw new Error(doctorsRes.error.message);
-  if (treatmentsRes.error) throw new Error(treatmentsRes.error.message);
+  let doctorRows: DoctorCatalogRow[];
+  if (doctorsRes.error) {
+    if (isMissingSchemaObjectError(doctorsRes.error)) {
+      doctorRows = await loadDoctorsFromTablesFallback();
+    } else {
+      throw new Error(doctorsRes.error.message);
+    }
+  } else {
+    doctorRows = (doctorsRes.data ?? []) as DoctorCatalogRow[];
+  }
 
-  const doctorRows = (doctorsRes.data ?? []) as DoctorCatalogRow[];
+  if (treatmentsRes.error) {
+    if (isMissingSchemaObjectError(treatmentsRes.error)) {
+      throw new Error(
+        "Tabel treatments belum tersedia di Supabase. Jalankan supabase/migrations/0001–0005 dan seed.sql di Supabase.",
+      );
+    }
+    throw new Error(treatmentsRes.error.message);
+  }
+
   const treatmentRows = treatmentsRes.data ?? [];
 
   return {
