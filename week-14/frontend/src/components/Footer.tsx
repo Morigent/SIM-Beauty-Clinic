@@ -20,8 +20,9 @@ export function Footer() {
         <nav className="footer-links" aria-label="Navigasi footer">
           <Link to={ROUTES.home}>Beranda</Link>
           <Link to={`${ROUTES.home}#${SECTION_IDS.dokter}`}>Dokter Kami</Link>
-          <Link to={ROUTES.programs}>Program Kecantikan</Link>
-          <Link to={ROUTES.manage}>Kelola Dokter &amp; Layanan</Link>
+          <Link to={`${ROUTES.home}#${SECTION_IDS.layanan}`}>Layanan</Link>
+          <Link to={`${ROUTES.home}#${SECTION_IDS.program}`}>Program</Link>
+          <Link to={ROUTES.admin}>Admin</Link>
         </nav>
       </div>
 

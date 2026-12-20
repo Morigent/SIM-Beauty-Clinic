@@ -24,18 +24,15 @@ export function Navbar() {
         >
           Beranda
         </NavLink>
-        <NavLink
-          to={ROUTES.programs}
-          className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
-        >
-          Program Kecantikan
-        </NavLink>
-        <NavLink
-          to={ROUTES.manage}
-          className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
-        >
-          Kelola Dokter &amp; Layanan
-        </NavLink>
+        <Link className="nav-link" to={`${ROUTES.home}#${SECTION_IDS.dokter}`}>
+          Dokter
+        </Link>
+        <Link className="nav-link" to={`${ROUTES.home}#${SECTION_IDS.layanan}`}>
+          Layanan
+        </Link>
+        <Link className="nav-link" to={`${ROUTES.home}#${SECTION_IDS.program}`}>
+          Program
+        </Link>
       </nav>
 
       <div className="header-actions">

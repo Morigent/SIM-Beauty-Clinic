@@ -8,7 +8,7 @@ return [
     |--------------------------------------------------------------------------
     |
     | Mengizinkan frontend React (http://localhost:3000 / http://127.0.0.1:3000)
-    | mengakses REST API Laravel dan asset/storage pada backend Week 13.
+    | mengakses REST API Laravel serta asset/storage backend.
     |
     */
 

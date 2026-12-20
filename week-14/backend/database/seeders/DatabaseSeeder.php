@@ -3,41 +3,16 @@
 namespace Database\Seeders;
 
 use App\Models\Doctor;
+use App\Models\Program;
 use App\Models\Service;
 use App\Models\Slide;
-use App\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // 1. Data Pengguna untuk Autentikasi JWT (Database Users)
-        User::truncate();
-
-        User::create([
-            'name' => 'Administrator Klinik',
-            'email' => 'admin@klinik.com',
-            'password' => Hash::make('password123'),
-            'role' => 'admin',
-        ]);
-
-        User::create([
-            'name' => 'Dr. Cevin',
-            'email' => 'dokter@klinik.com',
-            'password' => Hash::make('password123'),
-            'role' => 'doctor',
-        ]);
-
-        User::create([
-            'name' => 'Pasien Reguler',
-            'email' => 'pasien@klinik.com',
-            'password' => Hash::make('password123'),
-            'role' => 'user',
-        ]);
-
-        // 2. Data Slide Hero
+        // 1. Data Slide Hero
         Slide::truncate();
 
         Slide::create([
@@ -137,6 +112,15 @@ class DatabaseSeeder extends Seeder
             'description' => 'Perawatan dengan teknologi laser mutakhir untuk membantu menangani hiperpigmentasi dan memperbaiki tekstur kulit.',
             'status' => 'unavailable',
             'image' => '/assets/section.jpg',
+        ]);
+
+        // 5. Data Program
+        Program::truncate();
+
+        Program::create([
+            'nama' => 'Glowing Treatment 30 Hari',
+            'deskripsi' => 'Program perawatan intensif untuk kulit tampak lebih cerah dan sehat.',
+            'image' => 'programs/iLY6t1NByHL65GH9x0hRLn57WxX1mmkR4fXwAPP8.jpg',
         ]);
     }
 }

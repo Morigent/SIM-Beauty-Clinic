@@ -5,12 +5,12 @@ use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| Web Routes (Week 13 — API-First Laravel Backend untuk React SPA)
+| Web Routes (API Klinik Kecantikan untuk React SPA)
 |--------------------------------------------------------------------------
 */
 
 Route::get('/', function () {
-    return ApiResponseDTO::success('Week 13 Backend API (Klinik Kecantikan) siap digunakan.', [
+    return ApiResponseDTO::success('Backend API Klinik Kecantikan siap digunakan.', [
         'frontend_url' => env('FRONTEND_URL', 'http://localhost:3000'),
         'endpoints' => [
             'slides' => '/api/slides',

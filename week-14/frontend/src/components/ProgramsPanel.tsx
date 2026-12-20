@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ProgramGrid } from '../components/ProgramGrid';
-import { ProgramUploadForm } from '../components/ProgramUploadForm';
-import { PAGE_SEO } from '../config/site';
-import { useSeo } from '../seo/useSeo';
+import { ProgramGrid } from './ProgramGrid';
+import { ProgramUploadForm } from './ProgramUploadForm';
 import {
   ApiRequestError,
   clinicApi,
@@ -11,8 +9,7 @@ import {
 } from '../services/clinicApi';
 import type { Program } from '../types/clinic';
 
-export function ProgramsPage() {
-  useSeo(PAGE_SEO.programs);
+export function ProgramsPanel() {
   const [programs, setPrograms] = useState<Program[]>([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -109,14 +106,7 @@ export function ProgramsPage() {
   }
 
   return (
-    <main id="konten-utama" className="page-container">
-      <div className="page-head">
-        <h1>Program Kecantikan Klinik</h1>
-        <p className="page-sub">
-          Kelola dan unggah program perawatan kulit unggulan Klinik Kecantikan Medis.
-        </p>
-      </div>
-
+    <>
       {successMsg && (
         <div className="alert alert-success" role="status">
           {successMsg}
@@ -164,6 +154,6 @@ export function ProgramsPage() {
           )}
         </section>
       </div>
-    </main>
+    </>
   );
 }

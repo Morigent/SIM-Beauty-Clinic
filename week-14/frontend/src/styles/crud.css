@@ -23,6 +23,14 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
+.admin-tabs {
+  margin-bottom: 1.75rem;
+}
+
+.sub-tabs {
+  margin-bottom: 1.25rem;
+}
+
 .crud-list {
   display: grid;
   gap: 1rem;

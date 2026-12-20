@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ROUTES, SECTION_IDS } from '../config/site';
+import { SECTION_IDS } from '../config/site';
 import { resolveMediaUrl } from '../services/clinicApi';
 import type { Slide } from '../types/clinic';
 import { OptimizedImage } from './OptimizedImage';
@@ -14,8 +14,10 @@ const TARGET_MAP: Record<string, string> = {
   '#doctors': `#${SECTION_IDS.dokter}`,
   '#programs': `#${SECTION_IDS.program}`,
   '#review': `#${SECTION_IDS.ulasan}`,
-  '/programs': ROUTES.programs,
-  '/manage': ROUTES.manage,
+  '/programs': `#${SECTION_IDS.program}`,
+  '/program-kecantikan': `#${SECTION_IDS.program}`,
+  '/manage': `#${SECTION_IDS.layanan}`,
+  '/kelola-dokter-dan-layanan': `#${SECTION_IDS.layanan}`,
 };
 
 function resolveSlideTarget(rawTarget: string): string {
@@ -56,9 +58,9 @@ export function HeroSlider({ slides }: HeroSliderProps) {
             <p className="server-slide-description">
               Konsultasi dokter berpengalaman dengan teknologi estetika modern dan aman.
             </p>
-            <Link className="btn-action" to={ROUTES.programs}>
+            <a className="btn-action" href={`#${SECTION_IDS.program}`}>
               Lihat Program &rarr;
-            </Link>
+            </a>
           </div>
           <OptimizedImage
             className="server-slide-image"

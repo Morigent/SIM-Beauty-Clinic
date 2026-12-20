@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { DoctorGrid } from '../components/DoctorGrid';
 import { HeroSlider } from '../components/HeroSlider';
 import { OptimizedImage } from '../components/OptimizedImage';
 import { ReviewBanner } from '../components/ReviewBanner';
 import { ServiceShowcase } from '../components/ServiceShowcase';
-import { PAGE_SEO, ROUTES, SECTION_IDS } from '../config/site';
+import { PAGE_SEO, SECTION_IDS } from '../config/site';
 import { useSeo } from '../seo/useSeo';
 import { clinicApi, resolveMediaUrl } from '../services/clinicApi';
 import type { Doctor, Program, Service, Slide } from '../types/clinic';
@@ -87,43 +87,31 @@ export function HomePage() {
             </div>
 
             {programs.length === 0 ? (
-              <div className="empty-state">
-                Belum ada program tersimpan di database.{' '}
-                <Link to={ROUTES.programs} style={{ color: 'var(--teal)', fontWeight: 600 }}>
-                  Tambah Program sekarang &rarr;
-                </Link>
-              </div>
+              <div className="empty-state">Belum ada program yang tersedia saat ini.</div>
             ) : (
-              <>
-                <div className="programs-grid">
-                  {programs.slice(0, 6).map((program) => (
-                    <article key={program.id} className="program-card">
-                      {program.image && (
-                        <OptimizedImage
-                          src={resolveMediaUrl(program.image_url ?? program.image)}
-                          alt={`Gambar program ${program.nama}${
-                            program.deskripsi ? `: ${program.deskripsi}` : ''
-                          }`}
-                          fallbackSrc="/assets/section.jpg"
-                          className="program-img"
-                          sizes="(max-width: 640px) 92vw, (max-width: 1024px) 45vw, 360px"
-                        />
+              <div className="programs-grid">
+                {programs.slice(0, 6).map((program) => (
+                  <article key={program.id} className="program-card">
+                    {program.image && (
+                      <OptimizedImage
+                        src={resolveMediaUrl(program.image_url ?? program.image)}
+                        alt={`Gambar program ${program.nama}${
+                          program.deskripsi ? `: ${program.deskripsi}` : ''
+                        }`}
+                        fallbackSrc="/assets/section.jpg"
+                        className="program-img"
+                        sizes="(max-width: 640px) 92vw, (max-width: 1024px) 45vw, 360px"
+                      />
+                    )}
+                    <div className="program-body">
+                      <h3 className="program-name">{program.nama}</h3>
+                      {program.deskripsi && (
+                        <p className="program-desc">{program.deskripsi}</p>
                       )}
-                      <div className="program-body">
-                        <h3 className="program-name">{program.nama}</h3>
-                        {program.deskripsi && (
-                          <p className="program-desc">{program.deskripsi}</p>
-                        )}
-                      </div>
-                    </article>
-                  ))}
-                </div>
-                <div style={{ textAlign: 'center', marginTop: '1.8rem' }}>
-                  <Link className="btn-action" to={ROUTES.programs}>
-                    Lihat &amp; Kelola Semua Program &rarr;
-                  </Link>
-                </div>
-              </>
+                    </div>
+                  </article>
+                ))}
+              </div>
             )}
           </section>
 

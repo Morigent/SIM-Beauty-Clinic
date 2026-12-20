@@ -15,13 +15,14 @@ export const DEFAULT_OG_IMAGE = '/assets/og-image.jpg';
 
 export const ROUTES = {
   home: '/',
-  programs: '/program-kecantikan',
-  manage: '/kelola-dokter-dan-layanan',
+  admin: '/admin',
 } as const;
 
 export const LEGACY_ROUTES = {
   programs: '/programs',
+  programKecantikan: '/program-kecantikan',
   manage: '/manage',
+  kelolaDokter: '/kelola-dokter-dan-layanan',
 } as const;
 
 export const SECTION_IDS = {
@@ -38,17 +39,11 @@ export const PAGE_SEO = {
     path: ROUTES.home,
     image: DEFAULT_OG_IMAGE,
   },
-  programs: {
-    title: 'Program Kecantikan | Klinik Kecantikan Medis',
-    description:
-      'Jelajahi program perawatan kulit dan estetika unggulan di Klinik Kecantikan Medis, mulai dari facial, skin brightening, anti-aging, hingga laser therapy.',
-    path: ROUTES.programs,
+  admin: {
+    title: 'Panel Admin | Klinik Kecantikan Medis',
+    description: 'Halaman pengelolaan program kecantikan, dokter, dan layanan klinik.',
+    path: ROUTES.admin,
     image: DEFAULT_OG_IMAGE,
-  },
-  manage: {
-    title: 'Kelola Dokter & Layanan | Klinik Kecantikan Medis',
-    description: 'Halaman pengelolaan data dokter dan layanan Klinik Kecantikan Medis.',
-    path: ROUTES.manage,
     robots: 'noindex, nofollow',
   },
 } as const;

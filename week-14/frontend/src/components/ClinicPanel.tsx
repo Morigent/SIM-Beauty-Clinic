@@ -1,7 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { OptimizedImage } from '../components/OptimizedImage';
-import { PAGE_SEO } from '../config/site';
-import { useSeo } from '../seo/useSeo';
+import { OptimizedImage } from './OptimizedImage';
 import {
   ApiRequestError,
   clinicApi,
@@ -12,8 +10,7 @@ import type { Doctor, DoctorStatus, Service, ServiceStatus } from '../types/clin
 
 type ManageTab = 'doctors' | 'services';
 
-export function ManageClinicPage() {
-  useSeo(PAGE_SEO.manage);
+export function ClinicPanel() {
   const [tab, setTab] = useState<ManageTab>('doctors');
   const [doctors, setDoctors] = useState<Doctor[]>([]);
   const [services, setServices] = useState<Service[]>([]);
@@ -195,15 +192,8 @@ export function ManageClinicPage() {
   }
 
   return (
-    <main id="konten-utama" className="page-container">
-      <div className="page-head">
-        <h1>Kelola Dokter &amp; Layanan</h1>
-        <p className="page-sub">
-          Tambah, ubah, atau hapus data dokter dan layanan Klinik Kecantikan Medis.
-        </p>
-      </div>
-
-      <div className="crud-tabs">
+    <>
+      <div className="crud-tabs sub-tabs">
         <button
           type="button"
           className={`crud-tab ${tab === 'doctors' ? 'active' : ''}`}
@@ -500,6 +490,6 @@ export function ManageClinicPage() {
           </section>
         </div>
       )}
-    </main>
+    </>
   );
 }
