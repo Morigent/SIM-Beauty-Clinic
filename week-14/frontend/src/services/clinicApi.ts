@@ -13,7 +13,7 @@ import type {
   Slide,
 } from '../types/clinic';
 
-const DEFAULT_API_BASE_URL = 'http://localhost:8000';
+const DEFAULT_API_BASE_URL = import.meta.env.VITE_API_BASE_URL?.trim() || 'http://localhost:8000';
 const configuredBase = import.meta.env.VITE_API_BASE_URL?.trim();
 const API_BASE_URL = (
   configuredBase && configuredBase.length > 0 ? configuredBase : DEFAULT_API_BASE_URL
