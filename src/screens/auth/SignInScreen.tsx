@@ -39,7 +39,9 @@ export function SignInScreen() {
         notify(error);
         return;
       }
-      router.replace(role === "admin" ? "/admin" : "/user");
+      const destination =
+        role === "admin" ? "/admin" : role === "doctor" ? "/doctor" : "/user";
+      router.replace(destination);
       return;
     }
 

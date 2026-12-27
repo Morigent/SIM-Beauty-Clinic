@@ -79,7 +79,7 @@ export function WebDoctorsSection({
                 accessibilityLabel={`View ${doctor.name}`}
                 onPress={() =>
                   router.push({
-                    pathname: "/doctor",
+                    pathname: "/doctors",
                     params: { id: doctor.id },
                   })
                 }

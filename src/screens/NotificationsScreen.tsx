@@ -97,7 +97,7 @@ export default function NotificationsScreen() {
         body: `Tap this alert to open ${targetScreen} directly.`,
         data: {
           screen: targetScreen,
-          id: targetScreen === "/doctor" ? "ava" : "hydrafacial",
+          id: targetScreen === "/doctors" ? "ava" : "hydrafacial",
           category: "booking",
         },
       });

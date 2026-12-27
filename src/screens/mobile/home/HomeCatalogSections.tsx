@@ -80,7 +80,7 @@ export function HomeSpecialistsSection({ doctors }: { doctors: Doctor[] }) {
           <Pressable
             key={doctor.id}
             onPress={() =>
-              router.push({ pathname: "/doctor", params: { id: doctor.id } })
+              router.push({ pathname: "/doctors", params: { id: doctor.id } })
             }
             style={({ pressed }) => [s.doctorCard, pressed && s.pressed]}
           >

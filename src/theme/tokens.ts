@@ -19,7 +19,7 @@ export const colors = {
   body: "#6B645D", // paragraph text
   muted: "#9A928A", // captions, meta labels
   line: "#5C4B3B", // thin brown outlines / dividers
-
+  danger: "#B3261E", // validation / error text
   transparent: "transparent",
 };
 

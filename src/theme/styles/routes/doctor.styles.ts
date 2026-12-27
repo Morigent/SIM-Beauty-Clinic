@@ -1,0 +1,360 @@
+import { StyleSheet } from "react-native";
+import {
+  colors,
+  fonts,
+  fontSize,
+  hardShadowCard,
+  radius,
+  spacing,
+} from "../../tokens";
+
+export const doctorStyles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.cream },
+  content: {
+    padding: spacing.xl,
+    gap: spacing.lg,
+    paddingTop: spacing.xl,
+    paddingBottom: spacing.section,
+    maxWidth: 760,
+    width: "100%",
+    alignSelf: "center",
+  },
+  headerRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    flexWrap: "wrap",
+    gap: spacing.md,
+  },
+  title: {
+    fontFamily: fonts.heading,
+    fontSize: fontSize.h2,
+    color: colors.inkSoft,
+  },
+  subtitle: {
+    fontFamily: fonts.body,
+    fontSize: fontSize.small,
+    color: colors.body,
+  },
+  sectionTitle: {
+    fontFamily: fonts.heading,
+    fontSize: fontSize.h3,
+    color: colors.inkSoft,
+  },
+  sectionSubtitle: {
+    fontFamily: fonts.body,
+    fontSize: fontSize.small,
+    color: colors.body,
+  },
+  actionsRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: spacing.sm,
+    alignItems: "center",
+  },
+  outline: {
+    alignSelf: "flex-start",
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.lg,
+    borderWidth: 1,
+    borderColor: colors.line,
+    borderRadius: radius.sm,
+    backgroundColor: colors.cream,
+  },
+  outlineText: {
+    fontFamily: fonts.body,
+    fontSize: fontSize.small,
+    color: colors.body,
+  },
+  signOut: {
+    alignSelf: "flex-start",
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.lg,
+    borderWidth: 1,
+    borderColor: colors.tanDark,
+    borderRadius: radius.sm,
+    backgroundColor: colors.tan,
+  },
+  signOutText: {
+    fontFamily: fonts.bodyMedium,
+    fontSize: fontSize.small,
+    color: colors.white,
+  },
+
+  // login / unauthorized
+  loginScreen: {
+    flex: 1,
+    backgroundColor: colors.cream,
+    alignItems: "center",
+    justifyContent: "center",
+    padding: spacing.xl,
+  },
+  loginCard: {
+    ...hardShadowCard,
+    width: "100%",
+    maxWidth: 360,
+    padding: spacing.xl,
+    gap: spacing.md,
+  },
+  input: {
+    borderWidth: 1,
+    borderColor: colors.line,
+    borderRadius: radius.sm,
+    paddingHorizontal: spacing.md,
+    fontFamily: fonts.body,
+    fontSize: fontSize.base,
+    color: colors.inkSoft,
+    backgroundColor: colors.cream,
+  },
+  inputMultiline: {
+    minHeight: 96,
+    textAlignVertical: "top",
+  },
+  label: {
+    fontFamily: fonts.bodyMedium,
+    fontSize: fontSize.small,
+    color: colors.inkSoft,
+  },
+  error: {
+    fontFamily: fonts.body,
+    fontSize: fontSize.small,
+    color: colors.danger,
+  },
+  button: {
+    paddingVertical: spacing.md,
+    borderRadius: radius.sm,
+    backgroundColor: colors.tan,
+    alignItems: "center",
+  },
+  buttonPressed: { opacity: 0.85 },
+  buttonText: {
+    fontFamily: fonts.bodyMedium,
+    fontSize: fontSize.base,
+    color: colors.white,
+  },
+  buttonDisabled: { opacity: 0.45 },
+  demoHint: {
+    fontFamily: fonts.body,
+    fontSize: fontSize.caption,
+    color: colors.muted,
+    textAlign: "center",
+  },
+
+  // schedule
+  list: { gap: spacing.md },
+  appointmentCard: {
+    ...hardShadowCard,
+    padding: spacing.lg,
+    gap: spacing.xs,
+  },
+  appointmentTop: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    gap: spacing.sm,
+  },
+  appointmentPatient: {
+    fontFamily: fonts.bodyMedium,
+    fontSize: fontSize.base,
+    color: colors.inkSoft,
+  },
+  statusBadge: {
+    fontFamily: fonts.bodyMedium,
+    fontSize: fontSize.caption,
+    color: colors.tanDark,
+    textTransform: "capitalize",
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 2,
+    borderRadius: radius.pill,
+    backgroundColor: colors.blushSoft,
+  },
+  appointmentMeta: {
+    fontFamily: fonts.body,
+    fontSize: fontSize.small,
+    color: colors.body,
+  },
+  appointmentTime: {
+    fontFamily: fonts.body,
+    fontSize: fontSize.caption,
+    color: colors.muted,
+  },
+  openRecordBtn: {
+    marginTop: spacing.sm,
+    alignSelf: "flex-start",
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.sm,
+    backgroundColor: colors.tan,
+  },
+  openRecordBtnText: {
+    fontFamily: fonts.bodyMedium,
+    fontSize: fontSize.small,
+    color: colors.white,
+  },
+  emptyBox: {
+    ...hardShadowCard,
+    padding: spacing.lg,
+    alignItems: "center",
+    gap: spacing.xs,
+  },
+  emptyText: {
+    fontFamily: fonts.body,
+    fontSize: fontSize.small,
+    color: colors.body,
+    textAlign: "center",
+  },
+
+  // record panel
+  panel: { gap: spacing.lg },
+  panelHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    gap: spacing.md,
+    flexWrap: "wrap",
+  },
+  backBtn: {
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.lg,
+    borderWidth: 1,
+    borderColor: colors.line,
+    borderRadius: radius.sm,
+    backgroundColor: colors.cream,
+  },
+  backBtnText: {
+    fontFamily: fonts.body,
+    fontSize: fontSize.small,
+    color: colors.body,
+  },
+  card: {
+    ...hardShadowCard,
+    padding: spacing.lg,
+    gap: spacing.md,
+  },
+  cardTitle: {
+    fontFamily: fonts.heading,
+    fontSize: fontSize.h3,
+    color: colors.inkSoft,
+  },
+  consentBox: {
+    borderRadius: radius.md,
+    backgroundColor: colors.blushSoft,
+    padding: spacing.md,
+    gap: spacing.xs,
+  },
+  consentTitle: {
+    fontFamily: fonts.bodyMedium,
+    fontSize: fontSize.small,
+    color: colors.inkSoft,
+  },
+  consentText: {
+    fontFamily: fonts.body,
+    fontSize: fontSize.small,
+    color: colors.body,
+  },
+  warningBox: {
+    borderRadius: radius.md,
+    backgroundColor: colors.creamDeep,
+    padding: spacing.md,
+    gap: spacing.xs,
+  },
+  warningText: {
+    fontFamily: fonts.body,
+    fontSize: fontSize.small,
+    color: colors.body,
+  },
+  divider: {
+    height: 1,
+    backgroundColor: colors.creamDeep,
+    marginVertical: spacing.xs,
+  },
+
+  // revisions
+  revisionCard: {
+    borderWidth: 1,
+    borderColor: colors.creamDeep,
+    borderRadius: radius.md,
+    padding: spacing.md,
+    gap: spacing.xs,
+    backgroundColor: colors.white,
+  },
+  revisionMeta: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    gap: spacing.sm,
+    flexWrap: "wrap",
+  },
+  revisionVersion: {
+    fontFamily: fonts.bodyMedium,
+    fontSize: fontSize.small,
+    color: colors.tanDark,
+  },
+  revisionDate: {
+    fontFamily: fonts.body,
+    fontSize: fontSize.caption,
+    color: colors.muted,
+  },
+  revisionText: {
+    fontFamily: fonts.body,
+    fontSize: fontSize.small,
+    color: colors.body,
+  },
+  historyEmpty: {
+    fontFamily: fonts.body,
+    fontSize: fontSize.small,
+    color: colors.muted,
+  },
+
+  // photo upload
+  photoRow: { gap: spacing.sm },
+  photoPreview: {
+    width: "100%",
+    aspectRatio: 4 / 3,
+    borderRadius: radius.md,
+    backgroundColor: colors.blush,
+  },
+  photoActions: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: spacing.sm,
+  },
+  photoButton: {
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.sm,
+    backgroundColor: colors.tan,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.xs,
+  },
+  photoButtonText: {
+    fontFamily: fonts.bodyMedium,
+    fontSize: fontSize.small,
+    color: colors.white,
+  },
+  photoButtonGhost: {
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.sm,
+    borderWidth: 1,
+    borderColor: colors.line,
+    backgroundColor: colors.white,
+  },
+  photoButtonGhostText: {
+    fontFamily: fonts.bodyMedium,
+    fontSize: fontSize.small,
+    color: colors.inkSoft,
+  },
+  attachmentItem: { gap: spacing.xs },
+  attachmentThumb: {
+    width: "100%",
+    aspectRatio: 4 / 3,
+    borderRadius: radius.md,
+    backgroundColor: colors.blush,
+  },
+  attachmentMeta: {
+    fontFamily: fonts.body,
+    fontSize: fontSize.caption,
+    color: colors.muted,
+  },
+});

@@ -83,6 +83,7 @@ const VALID_BASE_ROUTES = new Set([
   "/profile",
   "/notifications",
   "/doctor",
+  "/doctors",
   "/sign-in",
   "/admin",
 ]);
@@ -127,17 +128,10 @@ export function resolveNotificationRoute(
     .replace(/^\/\([^)]+\)/, "")
     .split("?")[0]
     .replace(/\/+$/, "");
-  const basePath = normalizedPath === "" ? "/" : normalizedPath;
-
-  if (!VALID_BASE_ROUTES.has(basePath)) {
-    return { href: "/" as Href, pathString: "/" };
-  }
-
   const existingQuery = screenRaw.includes("?")
     ? screenRaw.split("?").slice(1).join("?")
     : "";
   const params = new URLSearchParams(existingQuery);
-
   const customId = typeof rawData?.id === "string" ? rawData.id.trim() : "";
   const treatmentParam =
     typeof rawData?.treatment === "string"
@@ -146,7 +140,18 @@ export function resolveNotificationRoute(
         ? rawData.treatmentId.trim()
         : "";
 
-  if (basePath === "/doctor" && customId && !params.has("id")) {
+  // Public specialist profile moved from /doctor?id=... to /doctors?id=...
+  // /doctor is now the doctor portal; legacy detail payloads keep working.
+  let basePath = normalizedPath === "" ? "/" : normalizedPath;
+  if (basePath === "/doctor" && (customId || params.has("id"))) {
+    basePath = "/doctors";
+  }
+
+  if (!VALID_BASE_ROUTES.has(basePath)) {
+    return { href: "/" as Href, pathString: "/" };
+  }
+
+  if (basePath === "/doctors" && customId && !params.has("id")) {
     params.set("id", customId);
   } else if (basePath === "/user" && !params.has("treatment")) {
     const chosenTreatment = treatmentParam || customId;
@@ -443,7 +448,7 @@ export async function scheduleTimedReminder(options: {
         "Ketuk notifikasi ini untuk langsung menuju halaman detail dokter spesialis kami.",
       sound: true,
       data: options.data ?? {
-        screen: "/doctor",
+        screen: "/doctors",
         id: "ava",
         category: "reminder",
       },
@@ -580,7 +585,7 @@ export function buildPushTestExamples(token: string | null): PushTestExample[] {
       },
     },
     {
-      label: "Arahkan ke Detail Dokter (/doctor)",
+      label: "Arahkan ke Detail Dokter (/doctors)",
       description: "Membuka profil dokter Dr. Ava Chen dari notifikasi.",
       payload: {
         to: targetToken,
@@ -588,7 +593,7 @@ export function buildPushTestExamples(token: string | null): PushTestExample[] {
         title: "Jadwal Baru Dr. Ava Chen",
         body: "Konsultasi estetika tersedia besok pukul 10:00 WIB.",
         data: {
-          screen: "/doctor",
+          screen: "/doctors",
           id: "ava",
           doctorId: "ava",
           category: "reminder",

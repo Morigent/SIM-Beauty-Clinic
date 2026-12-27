@@ -119,3 +119,60 @@ export interface QuoteItem {
   quote: string;
   author: string;
 }
+
+export interface DoctorAppointment {
+  id: string;
+  startsAt: string;
+  endsAt: string;
+  status: AppointmentStatus;
+  patientId: string;
+  patientName: string;
+  treatmentName: string;
+  recordId: string | null;
+}
+
+export interface PhotoConsent {
+  id: string;
+  patientId: string;
+  scope: "internal_record" | "public_gallery";
+  signedAt: string;
+  revokedAt: string | null;
+}
+
+export interface PrescriptionItem {
+  product_id?: string;
+  name: string;
+  dose?: string;
+  frequency?: string;
+  duration_days?: number;
+}
+
+export interface MedicalRecordRevision {
+  id: string;
+  version: number;
+  diagnosis: string | null;
+  notes: string | null;
+  prescription: PrescriptionItem[] | null;
+  followUpAt: string | null;
+  needsApproval: boolean;
+  createdBy: string;
+  createdAt: string;
+}
+
+export type AttachmentKind = "before" | "after" | "document";
+
+export interface MedicalRecordAttachment {
+  id: string;
+  storagePath: string;
+  kind: AttachmentKind;
+  consentId: string | null;
+  capturedAt: string;
+  createdBy: string;
+  signedUrl: string | null;
+}
+
+export interface MedicalRecordDetail {
+  revisions: MedicalRecordRevision[];
+  attachments: MedicalRecordAttachment[];
+  consents: PhotoConsent[];
+}

@@ -56,6 +56,14 @@
         }
       ],
       [
+        "expo-image-picker",
+        {
+          "photosPermission": "LuxeDerm accesses your photos to capture before/after treatment images for your medical record.",
+          "cameraPermission": "LuxeDerm uses the camera to capture before/after treatment images for your medical record.",
+          "microphonePermission": false
+        }
+      ],
+      [
         "expo-sharing"
       ],
       [

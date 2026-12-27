@@ -18,7 +18,7 @@ interface LocalSchedulerCardProps {
 
 const TARGET_PRESETS = [
   { label: "Book Treatment", screen: "/user" },
-  { label: "Specialists", screen: "/doctor" },
+  { label: "Specialists", screen: "/doctors" },
   { label: "Home", screen: "/" },
 ];
 

@@ -118,7 +118,8 @@ export default function RootLayout() {
           name="sign-in"
           options={{ presentation: Platform.OS === "web" ? "card" : "modal" }}
         />
-        <Stack.Screen name="doctor/index" />
+        <Stack.Screen name="doctors" />
+        <Stack.Screen name="doctor/index" options={{ headerShown: false }} />
         <Stack.Screen name="admin/index" options={{ headerShown: false }} />
       </Stack>
     </>
