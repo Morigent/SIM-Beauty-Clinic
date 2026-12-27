@@ -8,15 +8,14 @@
     "scheme": "clinic",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon",
+      "icon": "./assets/images/icon.png",
       "bundleIdentifier": "com.luxederm.clinic"
     },
     "android": {
       "package": "com.company.clinik",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#FDF6E8",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
@@ -37,9 +36,9 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
+          "backgroundColor": "#FDF6E8",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "imageWidth": 140
         }
       ],
       "expo-image",
@@ -81,8 +80,9 @@
         }
       },
       "eas": {
-        "projectId": "1b2d1015-174a-4ba0-9926-196cddf18f62"
+        "projectId": "e50ef63d-1e97-4c75-a7c6-830ed95cee96"
       }
-    }
+    },
+    "owner": "morigent"
   }
 }
