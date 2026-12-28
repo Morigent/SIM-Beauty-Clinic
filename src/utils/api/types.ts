@@ -176,3 +176,19 @@ export interface MedicalRecordDetail {
   attachments: MedicalRecordAttachment[];
   consents: PhotoConsent[];
 }
+
+export interface PatientMedicalRecordSummary {
+  recordId: string | null;
+  appointmentId: string;
+  startsAt: string;
+  status: AppointmentStatus;
+  treatmentName: string;
+  doctorName: string;
+  diagnosis: string | null;
+  notes: string | null;
+  prescription: PrescriptionItem[] | null;
+  followUpAt: string | null;
+  needsApproval: boolean;
+  hasRevision: boolean;
+  revisionCreatedAt: string | null;
+}

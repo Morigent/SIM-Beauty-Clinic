@@ -88,9 +88,8 @@ where pu.email = 'ava@luxederm.com'
   and not exists (
     select 1 from public.appointments a
     where a.doctor_id = dp.doctor_id
-      and a.patient_id = pt.id
-      and a.treatment_id = t.id
-      and a.status in ('pending', 'confirmed', 'completed')
+      and a.starts_at = v.starts_at
+      and a.status in ('pending', 'confirmed')
   );
 
 -- Active internal-record photo consent so the seeded appointment can upload

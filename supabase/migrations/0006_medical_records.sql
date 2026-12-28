@@ -12,7 +12,11 @@
 
 do $$
 begin
-  if not exists (select 1 from pg_type where typname = 'attachment_kind') then
+  if not exists (
+    select 1 from pg_type t
+    join pg_namespace n on n.oid = t.typnamespace
+    where t.typname = 'attachment_kind' and n.nspname = 'public'
+  ) then
     create type public.attachment_kind as enum ('before', 'after', 'document');
   end if;
 end
@@ -79,8 +83,16 @@ create or replace function public.prevent_medical_record_revision_mutation()
 returns trigger
 language plpgsql set search_path = '' as $$
 begin
-  raise exception 'medical_record_revisions is append-only (FR-DOK-08)'
-    using errcode = '42501';
+  -- FR-DOK-08: API roles (anon/authenticated) can never edit or delete a
+  -- revision. Service/DB roles stay allowed so maintenance can run.
+  if current_user in ('anon', 'authenticated') then
+    raise exception 'medical_record_revisions is append-only (FR-DOK-08)'
+      using errcode = '42501';
+  end if;
+  if tg_op = 'DELETE' then
+    return old;
+  end if;
+  return new;
 end;
 $$;
 
@@ -329,8 +341,8 @@ create policy medical_records_storage_select on storage.objects
       public.app_role() = 'admin'
       or exists (
         select 1 from public.medical_records mr
-        where mr.id::text = split_part(storage.objects.name, '/', 2)
-          and mr.patient_id::text = split_part(storage.objects.name, '/', 1)
+        where mr.id::text = split_part(name, '/', 2)
+          and mr.patient_id::text = split_part(name, '/', 1)
           and (
             mr.doctor_id = (select auth.uid())
             or mr.patient_id = (select auth.uid())
@@ -351,8 +363,8 @@ create policy medical_records_storage_insert on storage.objects
     and public.app_role() in ('doctor'::public.user_role, 'admin'::public.user_role)
     and exists (
       select 1 from public.medical_records mr
-      where mr.id::text = split_part(storage.objects.name, '/', 2)
-        and mr.patient_id::text = split_part(storage.objects.name, '/', 1)
+      where mr.id::text = split_part(name, '/', 2)
+        and mr.patient_id::text = split_part(name, '/', 1)
         and (
           public.app_role() = 'admin'::public.user_role
           or mr.doctor_id = (select auth.uid())

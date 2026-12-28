@@ -57,6 +57,20 @@ export default function MobileTabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="records"
+        options={{
+          title: "Records",
+          headerTitle: "Medical Records",
+          tabBarIcon: ({ color, size, focused }) => (
+            <MaterialDesignIcons
+              name={focused ? "clipboard-text" : "clipboard-text-outline"}
+              size={size}
+              color={color}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="profile"
         options={{
           title: "Profile",

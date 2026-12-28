@@ -40,6 +40,9 @@ yarn-error.*
 example
 
 # generated native folders
+
+# Supabase CLI linked-state cache
+supabase/.temp/
 /ios
 /android
 

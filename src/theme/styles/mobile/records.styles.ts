@@ -1,0 +1,175 @@
+import { StyleSheet } from "react-native";
+import { colors, fonts, fontSize, hardShadowCard, radius, spacing } from "../../tokens";
+
+export const recordsStyles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.cream },
+  loadingBox: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    gap: spacing.sm,
+    padding: spacing.xl,
+  },
+  loadingText: {
+    fontFamily: fonts.body,
+    fontSize: fontSize.small,
+    color: colors.body,
+  },
+  content: {
+    padding: spacing.lg,
+    width: "100%",
+    maxWidth: 560,
+    alignSelf: "center",
+    gap: spacing.md,
+  },
+  title: {
+    fontFamily: fonts.heading,
+    fontSize: fontSize.h2,
+    color: colors.inkSoft,
+  },
+  subtitle: {
+    fontFamily: fonts.body,
+    fontSize: fontSize.small,
+    color: colors.body,
+    marginBottom: spacing.sm,
+  },
+  sectionTitle: {
+    fontFamily: fonts.heading,
+    fontSize: fontSize.h3,
+    color: colors.inkSoft,
+    marginTop: spacing.sm,
+  },
+  guestCard: {
+    ...hardShadowCard,
+    padding: spacing.lg,
+    gap: spacing.sm,
+  },
+  guestTitle: {
+    fontFamily: fonts.heading,
+    fontSize: fontSize.h3,
+    color: colors.inkSoft,
+  },
+  guestText: {
+    fontFamily: fonts.body,
+    fontSize: fontSize.small,
+    color: colors.body,
+  },
+  primaryBtn: {
+    alignItems: "center",
+    backgroundColor: colors.tan,
+    paddingVertical: 14,
+    borderRadius: radius.pill,
+    marginTop: spacing.sm,
+  },
+  primaryBtnPressed: { opacity: 0.85 },
+  primaryBtnText: {
+    fontFamily: fonts.bodyMedium,
+    fontSize: fontSize.base,
+    color: colors.white,
+  },
+  stateCard: {
+    ...hardShadowCard,
+    padding: spacing.lg,
+    gap: spacing.sm,
+    alignItems: "center",
+  },
+  stateText: {
+    fontFamily: fonts.body,
+    fontSize: fontSize.small,
+    color: colors.body,
+    textAlign: "center",
+  },
+  retryBtn: {
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.sm,
+    backgroundColor: colors.tan,
+  },
+  retryBtnText: {
+    fontFamily: fonts.bodyMedium,
+    fontSize: fontSize.small,
+    color: colors.white,
+  },
+  card: {
+    ...hardShadowCard,
+    padding: spacing.lg,
+    gap: spacing.xs,
+  },
+  cardTop: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    gap: spacing.sm,
+  },
+  treatmentName: {
+    flexShrink: 1,
+    fontFamily: fonts.bodyMedium,
+    fontSize: fontSize.base,
+    color: colors.inkSoft,
+  },
+  statusPill: {
+    paddingVertical: 2,
+    paddingHorizontal: spacing.sm,
+    borderRadius: radius.pill,
+    backgroundColor: colors.blushSoft,
+  },
+  statusText: {
+    fontFamily: fonts.bodyMedium,
+    fontSize: fontSize.caption,
+    color: colors.tanDark,
+    textTransform: "capitalize",
+  },
+  meta: {
+    fontFamily: fonts.body,
+    fontSize: fontSize.small,
+    color: colors.body,
+  },
+  time: {
+    fontFamily: fonts.body,
+    fontSize: fontSize.caption,
+    color: colors.muted,
+  },
+  toggleBtn: {
+    marginTop: spacing.sm,
+    alignSelf: "flex-start",
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.sm,
+    borderWidth: 1,
+    borderColor: colors.line,
+    backgroundColor: colors.cream,
+  },
+  toggleText: {
+    fontFamily: fonts.bodyMedium,
+    fontSize: fontSize.small,
+    color: colors.inkSoft,
+  },
+  detailBox: {
+    marginTop: spacing.sm,
+    gap: spacing.xs,
+    borderTopWidth: 1,
+    borderTopColor: colors.creamDeep,
+    paddingTop: spacing.sm,
+  },
+  detailLabel: {
+    fontFamily: fonts.bodyMedium,
+    fontSize: fontSize.small,
+    color: colors.inkSoft,
+  },
+  detailValue: {
+    fontFamily: fonts.body,
+    fontSize: fontSize.small,
+    color: colors.body,
+  },
+  emptyBox: {
+    ...hardShadowCard,
+    padding: spacing.lg,
+    alignItems: "center",
+  },
+  emptyText: {
+    fontFamily: fonts.body,
+    fontSize: fontSize.small,
+    color: colors.body,
+    textAlign: "center",
+  },
+});

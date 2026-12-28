@@ -54,6 +54,20 @@ export const profileMobileStyles = StyleSheet.create({
     fontSize: fontSize.small,
     color: colors.inkSoft,
   },
+  recordsBtn: {
+    marginTop: spacing.md,
+    alignItems: "center",
+    paddingVertical: 12,
+    borderRadius: radius.pill,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.line,
+    backgroundColor: colors.white,
+  },
+  recordsBtnText: {
+    fontFamily: fonts.bodyMedium,
+    fontSize: fontSize.small,
+    color: colors.inkSoft,
+  },
   signOutRow: { alignItems: "center", marginTop: spacing.lg },
   signOutText: {
     fontFamily: fonts.body,

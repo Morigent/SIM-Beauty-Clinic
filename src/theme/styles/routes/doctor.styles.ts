@@ -141,6 +141,14 @@ export const doctorStyles = StyleSheet.create({
   },
 
   // schedule
+  appointmentGroup: { gap: spacing.sm },
+  groupTitle: {
+    fontFamily: fonts.bodyMedium,
+    fontSize: fontSize.small,
+    color: colors.tanDark,
+    textTransform: "uppercase",
+    letterSpacing: 0.6,
+  },
   list: { gap: spacing.md },
   appointmentCard: {
     ...hardShadowCard,

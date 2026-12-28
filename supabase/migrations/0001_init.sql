@@ -11,16 +11,36 @@
 -- Not included yet (Phase 2 remainder): doctor_schedules, schedule_exceptions and
 -- the available_slots() RPC. The booking screen still renders the fixed
 -- TIME_SLOTS grid; the database enforces NFR-06 through the partial unique index.
+--
+-- Re-runnable: every statement guards existing objects so applying the chain
+-- again against an already-migrated database is safe.
 
-create type public.user_role as enum ('patient', 'employee', 'doctor', 'admin');
-create type public.appointment_status as enum
-  ('pending', 'confirmed', 'completed', 'cancelled', 'no_show');
+do $$
+begin
+  if not exists (
+    select 1 from pg_type t
+    join pg_namespace n on n.oid = t.typnamespace
+    where t.typname = 'user_role' and n.nspname = 'public'
+  ) then
+    create type public.user_role as enum ('patient', 'employee', 'doctor', 'admin');
+  end if;
+
+  if not exists (
+    select 1 from pg_type t
+    join pg_namespace n on n.oid = t.typnamespace
+    where t.typname = 'appointment_status' and n.nspname = 'public'
+  ) then
+    create type public.appointment_status as enum
+      ('pending', 'confirmed', 'completed', 'cancelled', 'no_show');
+  end if;
+end
+$$;
 
 -- ---------------------------------------------------------------------------
 -- Identity
 -- ---------------------------------------------------------------------------
 
-create table public.profiles (
+create table if not exists public.profiles (
   id         uuid primary key references auth.users on delete cascade,
   role       public.user_role not null default 'patient',
   full_name  text not null,
@@ -31,7 +51,7 @@ create table public.profiles (
   updated_at timestamptz not null default now()
 );
 
-create table public.patient_details (
+create table if not exists public.patient_details (
   patient_id      uuid primary key references public.profiles(id) on delete cascade,
   allergies       text[] default '{}',
   medical_history text,
@@ -39,7 +59,7 @@ create table public.patient_details (
   emergency_phone text
 );
 
-create table public.doctor_profiles (
+create table if not exists public.doctor_profiles (
   doctor_id   uuid primary key references public.profiles(id) on delete cascade,
   slug        text not null unique,
   specialty   text not null,
@@ -52,7 +72,7 @@ create table public.doctor_profiles (
 -- Catalog
 -- ---------------------------------------------------------------------------
 
-create table public.treatments (
+create table if not exists public.treatments (
   id           uuid primary key default gen_random_uuid(),
   slug         text not null unique,
   name         text not null,
@@ -65,7 +85,7 @@ create table public.treatments (
   updated_at   timestamptz not null default now()
 );
 
-create table public.doctor_treatments (
+create table if not exists public.doctor_treatments (
   doctor_id    uuid references public.doctor_profiles(doctor_id) on delete cascade,
   treatment_id uuid references public.treatments(id) on delete cascade,
   primary key (doctor_id, treatment_id)
@@ -75,7 +95,7 @@ create table public.doctor_treatments (
 -- Booking
 -- ---------------------------------------------------------------------------
 
-create table public.appointments (
+create table if not exists public.appointments (
   id                  uuid primary key default gen_random_uuid(),
   patient_id          uuid references public.profiles(id) not null,
   doctor_id           uuid references public.doctor_profiles(doctor_id) not null,
@@ -94,18 +114,18 @@ create table public.appointments (
 );
 
 -- NFR-06: double-booking is rejected by the database, not the UI.
-create unique index appointments_no_double_booking
+create unique index if not exists appointments_no_double_booking
   on public.appointments (doctor_id, starts_at)
   where status in ('pending', 'confirmed');
 
-create index appointments_patient_starts_at_idx
+create index if not exists appointments_patient_starts_at_idx
   on public.appointments (patient_id, starts_at desc);
 
 -- ---------------------------------------------------------------------------
 -- Triggers
 -- ---------------------------------------------------------------------------
 
-create function public.set_updated_at() returns trigger
+create or replace function public.set_updated_at() returns trigger
 language plpgsql as $$
 begin
   new.updated_at = now();
@@ -113,15 +133,18 @@ begin
 end;
 $$;
 
+drop trigger if exists profiles_set_updated_at on public.profiles;
 create trigger profiles_set_updated_at before update on public.profiles
   for each row execute function public.set_updated_at();
+drop trigger if exists treatments_set_updated_at on public.treatments;
 create trigger treatments_set_updated_at before update on public.treatments
   for each row execute function public.set_updated_at();
+drop trigger if exists appointments_set_updated_at on public.appointments;
 create trigger appointments_set_updated_at before update on public.appointments
   for each row execute function public.set_updated_at();
 
 -- prd.md §5.2: only staff may change a profile role.
-create function public.protect_role_change() returns trigger
+create or replace function public.protect_role_change() returns trigger
 language plpgsql as $$
 begin
   if new.role is distinct from old.role
@@ -133,11 +156,12 @@ begin
 end;
 $$;
 
+drop trigger if exists profiles_protect_role_change on public.profiles;
 create trigger profiles_protect_role_change before update on public.profiles
   for each row execute function public.protect_role_change();
 
 -- Every auth user gets a profile row; full_name comes from signUp metadata.
-create function public.handle_new_user() returns trigger
+create or replace function public.handle_new_user() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
   insert into public.profiles (id, full_name, phone)
@@ -154,6 +178,7 @@ begin
 end;
 $$;
 
+drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
@@ -169,43 +194,55 @@ alter table public.treatments enable row level security;
 alter table public.doctor_treatments enable row level security;
 alter table public.appointments enable row level security;
 
+drop policy if exists profiles_select_self on public.profiles;
 create policy profiles_select_self on public.profiles
   for select to authenticated using ((select auth.uid()) = id);
 
+drop policy if exists profiles_update_self on public.profiles;
 create policy profiles_update_self on public.profiles
   for update to authenticated
   using ((select auth.uid()) = id)
   with check ((select auth.uid()) = id);
 
+drop policy if exists patient_details_select_self on public.patient_details;
 create policy patient_details_select_self on public.patient_details
   for select to authenticated using ((select auth.uid()) = patient_id);
 
+drop policy if exists patient_details_insert_self on public.patient_details;
 create policy patient_details_insert_self on public.patient_details
   for insert to authenticated with check ((select auth.uid()) = patient_id);
 
+drop policy if exists patient_details_update_self on public.patient_details;
 create policy patient_details_update_self on public.patient_details
   for update to authenticated
   using ((select auth.uid()) = patient_id)
   with check ((select auth.uid()) = patient_id);
 
+drop policy if exists doctor_profiles_select_all on public.doctor_profiles;
 create policy doctor_profiles_select_all on public.doctor_profiles
   for select to anon, authenticated using (true);
 
+drop policy if exists treatments_select_all on public.treatments;
 create policy treatments_select_all on public.treatments
   for select to anon, authenticated using (true);
 
+drop policy if exists doctor_treatments_select_all on public.doctor_treatments;
 create policy doctor_treatments_select_all on public.doctor_treatments
   for select to anon, authenticated using (true);
 
+drop policy if exists appointments_select_patient on public.appointments;
 create policy appointments_select_patient on public.appointments
   for select to authenticated using ((select auth.uid()) = patient_id);
 
+drop policy if exists appointments_select_doctor on public.appointments;
 create policy appointments_select_doctor on public.appointments
   for select to authenticated using ((select auth.uid()) = doctor_id);
 
+drop policy if exists appointments_insert_patient on public.appointments;
 create policy appointments_insert_patient on public.appointments
   for insert to authenticated with check ((select auth.uid()) = patient_id);
 
+drop policy if exists appointments_update_patient on public.appointments;
 create policy appointments_update_patient on public.appointments
   for update to authenticated
   using ((select auth.uid()) = patient_id)
@@ -234,7 +271,8 @@ values
    30, 1120000),
   ('botox', 'Botox', 'injectables',
    'Relaxes targeted muscles to soften expression lines and wrinkles.',
-   20, 4000000);
+   20, 4000000)
+on conflict (slug) do nothing;
 
 -- Doctor accounts are seeded without a password: they exist so appointments can
 -- reference them, not for signing in.
@@ -260,7 +298,10 @@ from (values
   ('dr.mia@luxederm.com',  'Dr. Mia Rossi'),
   ('dr.liam@luxederm.com', 'Dr. Liam Kim'),
   ('dr.sora@luxederm.com', 'Dr. Sora Tan')
-) as d(email, full_name);
+) as d(email, full_name)
+where not exists (
+  select 1 from auth.users u where u.email = d.email
+);
 
 update public.profiles p
 set role = 'doctor'
@@ -282,7 +323,8 @@ from (values
   ('dr.sora@luxederm.com', 'sora', 'Laser therapy',
    'Sora specialises in energy-based treatments for pigmentation, redness, and scarring, guided by skin-type analysis.')
 ) as d(email, slug, specialty, bio)
-join auth.users u on u.email = d.email;
+join auth.users u on u.email = d.email
+on conflict (doctor_id) do nothing;
 
 insert into public.doctor_treatments (doctor_id, treatment_id)
 select dp.doctor_id, t.id
@@ -293,4 +335,5 @@ from (values
   ('liam', 'microneedling'), ('liam', 'dermaplaning'), ('liam', 'hydrafacial')
 ) as m(doctor_slug, treatment_slug)
 join public.doctor_profiles dp on dp.slug = m.doctor_slug
-join public.treatments t on t.slug = m.treatment_slug;
+join public.treatments t on t.slug = m.treatment_slug
+on conflict (doctor_id, treatment_id) do nothing;

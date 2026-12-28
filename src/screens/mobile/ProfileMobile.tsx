@@ -167,6 +167,13 @@ export default function ProfileMobile() {
           </Text>
         </Pressable>
 
+        <Pressable
+          style={s.recordsBtn}
+          onPress={() => router.push("/records")}
+        >
+          <Text style={s.recordsBtnText}>View Medical Records</Text>
+        </Pressable>
+
         {role === "admin" ? (
           <Pressable style={s.adminBtn} onPress={() => router.push("/admin")}>
             <Text style={s.adminBtnText}>Open Admin Dashboard</Text>

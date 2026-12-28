@@ -22,15 +22,6 @@ import type {
 import { notify } from "../../utils/notify";
 import { MedicalRecordPanel } from "./MedicalRecordPanel";
 
-function isSameDay(date: string, reference: Date): boolean {
-  const d = new Date(date);
-  return (
-    d.getFullYear() === reference.getFullYear() &&
-    d.getMonth() === reference.getMonth() &&
-    d.getDate() === reference.getDate()
-  );
-}
-
 export function DoctorPortal({
   email,
   onSignOut,
@@ -203,44 +194,70 @@ export function DoctorPortal({
       ) : (
         <View style={s.panel}>
           <View>
-            <Text style={s.sectionTitle}>My schedule</Text>
+            <Text style={s.sectionTitle}>All appointments</Text>
             <Text style={s.sectionSubtitle}>
-              Open an appointment to write its medical record and upload
-              before/after photos.
+              Ongoing, scheduled, and completed visits. Open one to write its
+              medical record and upload before/after photos.
             </Text>
           </View>
-          <View style={s.list}>
-            {appointments.map((appointment) => {
-              const today = isSameDay(appointment.startsAt, new Date());
-              return (
-                <View key={appointment.id} style={s.appointmentCard}>
-                  <View style={s.appointmentTop}>
-                    <Text style={s.appointmentPatient}>
-                      {appointment.patientName}
-                    </Text>
-                    <Text style={s.statusBadge}>{appointment.status}</Text>
-                  </View>
-                  <Text style={s.appointmentMeta}>
-                    {appointment.treatmentName}
-                  </Text>
-                  <Text style={s.appointmentTime}>
-                    {today ? "Today · " : ""}
-                    {new Date(appointment.startsAt).toLocaleString()}
-                  </Text>
-                  <Pressable
-                    style={s.openRecordBtn}
-                    onPress={() => openAppointment(appointment)}
-                  >
-                    <Text style={s.openRecordBtnText}>
-                      {appointment.recordId
-                        ? "Open medical record"
-                        : "Start medical record"}
-                    </Text>
-                  </Pressable>
+          {(
+            [
+              { key: "scheduled", label: "Scheduled" },
+              { key: "ongoing", label: "Ongoing" },
+              { key: "completed", label: "Completed" },
+              { key: "cancelled", label: "Cancelled" },
+            ] as const
+          ).map((group) => {
+            const items = appointments.filter((appointment) => {
+              const isCancelled =
+                appointment.status === "cancelled" ||
+                appointment.status === "no_show";
+              const isCompleted = appointment.status === "completed";
+              const isFuture =
+                new Date(appointment.startsAt).getTime() > Date.now();
+              if (group.key === "cancelled") return isCancelled;
+              if (group.key === "completed") return isCompleted;
+              if (group.key === "ongoing")
+                return !isCancelled && !isCompleted && !isFuture;
+              return !isCancelled && !isCompleted && isFuture;
+            });
+            if (items.length === 0) return null;
+            return (
+              <View key={group.key} style={s.appointmentGroup}>
+                <Text style={s.groupTitle}>{group.label}</Text>
+                <View style={s.list}>
+                  {items.map((appointment) => (
+                    <View key={appointment.id} style={s.appointmentCard}>
+                      <View style={s.appointmentTop}>
+                        <Text style={s.appointmentPatient}>
+                          {appointment.patientName}
+                        </Text>
+                        <Text style={s.statusBadge}>
+                          {appointment.status}
+                        </Text>
+                      </View>
+                      <Text style={s.appointmentMeta}>
+                        {appointment.treatmentName}
+                      </Text>
+                      <Text style={s.appointmentTime}>
+                        {new Date(appointment.startsAt).toLocaleString()}
+                      </Text>
+                      <Pressable
+                        style={s.openRecordBtn}
+                        onPress={() => openAppointment(appointment)}
+                      >
+                        <Text style={s.openRecordBtnText}>
+                          {appointment.recordId
+                            ? "Open medical record"
+                            : "Start medical record"}
+                        </Text>
+                      </Pressable>
+                    </View>
+                  ))}
                 </View>
-              );
-            })}
-          </View>
+              </View>
+            );
+          })}
         </View>
       )}
     </ScrollView>
